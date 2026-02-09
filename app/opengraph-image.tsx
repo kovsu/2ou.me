@@ -15,7 +15,7 @@ export default async function Image() {
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: '#080808',
-          padding: 80,
+          padding: '60px 80px',
           position: 'relative',
         }}
       >
@@ -32,7 +32,7 @@ export default async function Image() {
           }}
         />
 
-        {/* Accent lines */}
+        {/* Left accent line */}
         <div
           style={{
             position: 'absolute',
@@ -40,9 +40,11 @@ export default async function Image() {
             top: 0,
             bottom: 0,
             width: 1,
-            background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 80%, transparent)',
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 80%, transparent)',
           }}
         />
+        {/* Right accent line */}
         <div
           style={{
             position: 'absolute',
@@ -50,7 +52,8 @@ export default async function Image() {
             top: 0,
             bottom: 0,
             width: 1,
-            background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 80%, transparent)',
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 80%, transparent)',
           }}
         />
 
@@ -60,15 +63,15 @@ export default async function Image() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            marginBottom: 60,
+            marginBottom: 'auto',
             position: 'relative',
             zIndex: 1,
           }}
         >
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.4)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
               fontFamily: 'monospace',
               letterSpacing: '0.05em',
             }}
@@ -77,54 +80,56 @@ export default async function Image() {
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.4)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
               fontFamily: 'monospace',
             }}
           >
-            28.2°N 112.9°E
+            28.07°N 113.01°E
           </div>
         </div>
 
         {/* Main content */}
         <div
           style={{
-            flex: 1,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             position: 'relative',
             zIndex: 1,
+            marginBottom: 'auto',
           }}
         >
           <div
             style={{
               fontSize: 72,
               fontWeight: 600,
-              color: '#f5f5f5',
-              letterSpacing: '-0.02em',
-              marginBottom: 16,
+              color: '#f2f2f2',
+              letterSpacing: '-0.03em',
+              lineHeight: 1,
+              marginBottom: 20,
             }}
           >
             KonvSuu
           </div>
           <div
             style={{
-              fontSize: 24,
-              color: 'rgba(255,255,255,0.5)',
-              marginBottom: 8,
+              fontSize: 20,
+              color: 'rgba(255,255,255,0.45)',
+              lineHeight: 1.6,
+              marginBottom: 6,
             }}
           >
-            Frontend Developer
+            Open Source Enthusiast
           </div>
           <div
             style={{
-              fontSize: 16,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 14,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
-            Changsha, China
+            Always Learning, Always Building.
           </div>
         </div>
 
@@ -140,8 +145,8 @@ export default async function Image() {
         >
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
@@ -151,19 +156,31 @@ export default async function Image() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: 24,
+              gap: 20,
             }}
           >
-            <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}>
+            <div
+              style={{
+                fontSize: 13,
+                color: 'rgba(255,255,255,0.25)',
+                fontFamily: 'monospace',
+              }}
+            >
               GitHub
             </div>
-            <div style={{ fontSize: 14, color: 'rgba(255,255,255,0.3)', fontFamily: 'monospace' }}>
+            <div
+              style={{
+                fontSize: 13,
+                color: 'rgba(255,255,255,0.25)',
+                fontFamily: 'monospace',
+              }}
+            >
               X
             </div>
           </div>
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   )
 }

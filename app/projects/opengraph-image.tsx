@@ -15,7 +15,7 @@ export default async function Image() {
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: '#080808',
-          padding: 80,
+          padding: '60px 80px',
           position: 'relative',
         }}
       >
@@ -32,7 +32,7 @@ export default async function Image() {
           }}
         />
 
-        {/* Accent lines */}
+        {/* Left accent line */}
         <div
           style={{
             position: 'absolute',
@@ -40,25 +40,26 @@ export default async function Image() {
             top: 0,
             bottom: 0,
             width: 1,
-            background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.1) 20%, rgba(255,255,255,0.1) 80%, transparent)',
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.08) 20%, rgba(255,255,255,0.08) 80%, transparent)',
           }}
         />
 
-        {/* Header */}
+        {/* Header - section number style */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            marginBottom: 60,
+            marginBottom: 'auto',
             position: 'relative',
             zIndex: 1,
           }}
         >
           <div
             style={{
-              fontSize: 14,
-              color: '#f5f5f5',
+              fontSize: 13,
+              color: '#f2f2f2',
               fontFamily: 'monospace',
             }}
           >
@@ -66,8 +67,8 @@ export default async function Image() {
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
@@ -75,19 +76,19 @@ export default async function Image() {
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.4)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
               fontFamily: 'monospace',
             }}
           >
-            WORK
+            PROJECTS
           </div>
           <div
             style={{
               flex: 1,
               height: 1,
-              background: 'rgba(255,255,255,0.1)',
-              marginLeft: 16,
+              background: 'rgba(255,255,255,0.08)',
+              marginLeft: 12,
             }}
           />
         </div>
@@ -95,20 +96,21 @@ export default async function Image() {
         {/* Main content */}
         <div
           style={{
-            flex: 1,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             position: 'relative',
             zIndex: 1,
+            marginBottom: 'auto',
           }}
         >
           <div
             style={{
               fontSize: 64,
               fontWeight: 600,
-              color: '#f5f5f5',
-              letterSpacing: '-0.02em',
+              color: '#f2f2f2',
+              letterSpacing: '-0.03em',
+              lineHeight: 1,
               marginBottom: 20,
             }}
           >
@@ -116,9 +118,9 @@ export default async function Image() {
           </div>
           <div
             style={{
-              fontSize: 22,
-              color: 'rgba(255,255,255,0.5)',
-              lineHeight: 1.5,
+              fontSize: 19,
+              color: 'rgba(255,255,255,0.4)',
+              lineHeight: 1.6,
             }}
           >
             Things I have built with attention to detail and performance.
@@ -137,8 +139,8 @@ export default async function Image() {
         >
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
@@ -146,8 +148,8 @@ export default async function Image() {
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
               fontFamily: 'monospace',
             }}
           >
@@ -156,6 +158,6 @@ export default async function Image() {
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   )
 }

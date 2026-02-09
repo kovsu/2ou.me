@@ -12,17 +12,25 @@ export function generateStaticParams() {
   }))
 }
 
-export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
   const post = blog.find((p) => p.slug === slug)
 
   const title = post?.title || 'Blog'
   const description = post?.description || ''
-  const date = post?.date ? new Date(post.date).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).replace(/\//g, '.') : ''
+  const date = post?.date
+    ? new Date(post.date)
+        .toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+        })
+        .replace(/\//g, '.')
+    : ''
 
   return new ImageResponse(
     (
@@ -33,7 +41,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           display: 'flex',
           flexDirection: 'column',
           backgroundColor: '#080808',
-          padding: 80,
+          padding: '60px 80px',
           position: 'relative',
         }}
       >
@@ -58,42 +66,61 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             top: 0,
             bottom: 0,
             width: 1,
-            background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0.15) 80%, transparent)',
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.12) 80%, transparent)',
           }}
         />
 
-        {/* Header */}
+        {/* Header - section number style */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: 60,
+            gap: 12,
+            marginBottom: 'auto',
             position: 'relative',
             zIndex: 1,
           }}
         >
           <div
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
+              fontSize: 13,
+              color: '#f2f2f2',
+              fontFamily: 'monospace',
             }}
           >
-            <div
-              style={{
-                fontSize: 14,
-                color: 'rgba(255,255,255,0.4)',
-                fontFamily: 'monospace',
-              }}
-            >
-              WRITING
-            </div>
+            003
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
+              fontFamily: 'monospace',
+            }}
+          >
+            /
+          </div>
+          <div
+            style={{
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
+              fontFamily: 'monospace',
+            }}
+          >
+            WRITING
+          </div>
+          <div
+            style={{
+              flex: 1,
+              height: 1,
+              background: 'rgba(255,255,255,0.08)',
+              marginLeft: 12,
+            }}
+          />
+          <div
+            style={{
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
@@ -104,23 +131,23 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         {/* Main content */}
         <div
           style={{
-            flex: 1,
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
             position: 'relative',
             zIndex: 1,
             paddingRight: 40,
+            marginBottom: 'auto',
           }}
         >
           <div
             style={{
-              fontSize: title.length > 40 ? 44 : 52,
+              fontSize: title.length > 40 ? 42 : 52,
               fontWeight: 600,
-              color: '#f5f5f5',
+              color: '#f2f2f2',
               letterSpacing: '-0.02em',
-              lineHeight: 1.2,
-              marginBottom: 24,
+              lineHeight: 1.25,
+              marginBottom: 20,
             }}
           >
             {title}
@@ -128,10 +155,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           {description && (
             <div
               style={{
-                fontSize: 20,
-                color: 'rgba(255,255,255,0.45)',
-                lineHeight: 1.5,
-                maxWidth: '90%',
+                fontSize: 18,
+                color: 'rgba(255,255,255,0.4)',
+                lineHeight: 1.6,
+                maxWidth: '85%',
               }}
             >
               {description}
@@ -151,8 +178,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         >
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.3)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.25)',
               fontFamily: 'monospace',
             }}
           >
@@ -160,8 +187,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
           <div
             style={{
-              fontSize: 14,
-              color: 'rgba(255,255,255,0.4)',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.35)',
               fontFamily: 'monospace',
             }}
           >
@@ -170,6 +197,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         </div>
       </div>
     ),
-    { ...size }
+    { ...size },
   )
 }
