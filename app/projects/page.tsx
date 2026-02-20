@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
 import { projects } from '@/.velite'
+import { BentoCard } from '@/components/BentoCard'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -9,16 +9,73 @@ export const metadata: Metadata = {
   description: 'Projects and things I have built.',
 }
 
-export default function ProjectsPage() {
-  const personal = projects.filter((p) => p.type === 'personal')
-  const opensource = projects.filter((p) => p.type === 'maintainer')
+interface GitHubData {
+  stargazers_count?: number
+  language?: string
+}
+
+const languageColors: Record<string, string> = {
+  TypeScript: '#3178c6',
+  JavaScript: '#f1e05a',
+  Vue: '#41b883',
+  Rust: '#dea584',
+  Go: '#00add8',
+  Python: '#3572a5',
+  HTML: '#e34c26',
+  CSS: '#563d7c',
+  Shell: '#89e051',
+}
+
+function extractRepo(githubUrl: string): string | null {
+  const match = githubUrl.match(/github\.com\/([^/]+\/[^/]+)/)
+  return match ? match[1] : null
+}
+
+async function fetchGitHubData(githubUrl: string): Promise<GitHubData> {
+  const repo = extractRepo(githubUrl)
+  if (!repo) return {}
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}`, {
+      next: { revalidate: 3600 },
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        ...(process.env.GITHUB_TOKEN
+          ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+          : {}),
+      },
+    })
+
+    if (!res.ok) return {}
+
+    const data = await res.json()
+    return {
+      stargazers_count: data.stargazers_count,
+      language: data.language,
+    }
+  } catch {
+    return {}
+  }
+}
+
+export default async function ProjectsPage() {
+  const githubDataMap = new Map<string, GitHubData>()
+
+  await Promise.all(
+    projects.map(async (project) => {
+      if (project.github) {
+        const data = await fetchGitHubData(project.github)
+        githubDataMap.set(project.title, data)
+      }
+    })
+  )
 
   return (
     <main className="min-h-screen px-6 py-24">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-16">
-          <Link 
+          <Link
             href="/"
             className={cn(
               'inline-flex items-center gap-2 mb-12',
@@ -45,93 +102,31 @@ export default function ProjectsPage() {
           </p>
         </div>
 
-        {/* Personal Projects */}
-        {personal.length > 0 && (
-          <section className="mb-16">
-            <div className="font-mono text-xs text-muted-foreground mb-8">
-              PERSONAL
-            </div>
-            <div className="space-y-6">
-              {personal.map((project) => (
-                <ProjectCard key={project.title} project={project} />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Open Source */}
-        {opensource.length > 0 && (
-          <section>
-            <div className="font-mono text-xs text-muted-foreground mb-8">
-              OPEN SOURCE
-            </div>
-            <div className="space-y-6">
-              {opensource.map((project) => (
-                <ProjectCard key={project.title} project={project} />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Projects */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {projects.map((project) => {
+            const ghData = githubDataMap.get(project.title) || {}
+            return (
+              <BentoCard
+                key={project.title}
+                title={project.title}
+                description={project.description}
+                logo={project.logo}
+                link={project.link}
+                stars={ghData.stargazers_count}
+                language={ghData.language}
+                languageColor={
+                  ghData.language ? languageColors[ghData.language] : undefined
+                }
+              />
+            )
+          })}
+        </div>
 
         {projects.length === 0 && (
           <p className="text-muted-foreground">No projects yet.</p>
         )}
       </div>
     </main>
-  )
-}
-
-interface Project {
-  title: string
-  description: string
-  logo: string
-  link: string
-  github?: string
-  type: string
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <Link
-      href={project.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={cn(
-        'block p-6 border border-foreground/10 bg-background',
-        'hover:border-foreground/20',
-        'transition-all duration-300 group'
-      )}
-    >
-      <div className="flex items-start gap-4">
-        <Image
-          src={project.logo}
-          alt={project.title}
-          width={40}
-          height={40}
-          className={cn(
-            'w-10 h-10 object-contain',
-            'grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100',
-            'transition-all duration-300'
-          )}
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold">
-              {project.title}
-            </h3>
-            <span className={cn(
-              'text-muted-foreground',
-              'transition-all duration-300',
-              'group-hover:translate-x-1'
-            )}>
-              →
-            </span>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {project.description}
-          </p>
-        </div>
-      </div>
-    </Link>
   )
 }

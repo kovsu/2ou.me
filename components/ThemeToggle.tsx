@@ -12,7 +12,7 @@ export function ThemeToggle() {
 
   return (
     <button
-      onClick={toggleTheme}
+      onClick={(e) => toggleTheme(e)}
       className={cn(
         'relative w-4 h-4 rounded-full',
         'transition-colors duration-300',

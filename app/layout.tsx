@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Noto_Sans_SC, JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { ViewTransitions } from "@/components/ViewTransitions";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -23,6 +24,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://2ou.me"),
   title: "KonvSuu",
   description: "Frontend Developer",
   icons: {
@@ -44,7 +46,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-background text-foreground font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
           <SmoothScroll>
-            <div className="noise" />
+            <ViewTransitions />
             <div className="accent-lines">
               <div className="accent-lines-inner" />
             </div>

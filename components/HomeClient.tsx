@@ -36,7 +36,7 @@ export function HomeClient({ projects, posts }: HomeClientProps) {
   return (
     <div className="px-6 md:px-12 lg:px-24 py-16 md:py-24">
       <div className="max-w-3xl mx-auto">
-        <header className="flex items-center justify-between mb-24">
+        <header className="hero-fade flex items-center justify-between mb-24">
           <span className="font-mono text-xs text-muted-foreground">v1.0.0</span>
           <div className="flex items-center gap-6">
             <span className="font-mono text-xs text-muted-foreground">28.07°N 113.01°E</span>
@@ -46,13 +46,13 @@ export function HomeClient({ projects, posts }: HomeClientProps) {
 
         <section className="mb-32">
           <div className="mb-8">
-            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight mb-4">
+            <h1 className="hero-reveal delay-200 text-4xl md:text-5xl font-semibold tracking-tight mb-4">
               KonvSuu
             </h1>
-            <p className="text-sm text-muted-foreground font-mono">
+            <p className="hero-reveal delay-400 text-sm text-muted-foreground font-mono">
               Open Source Enthusiast
             </p>
-            <p className="text-sm text-muted-foreground font-mono">
+            <p className="hero-reveal delay-550 text-sm text-muted-foreground font-mono">
               Always Learning, Always Building.
             </p>
           </div>

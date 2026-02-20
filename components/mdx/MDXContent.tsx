@@ -7,6 +7,7 @@ import { GitHubCard } from './GitHubCard'
 import { LinkCard } from './LinkCard'
 import { ImageGallery, GalleryImage } from './ImageGallery'
 import { Callout } from './Callout'
+import { LinkPreview } from './LinkPreview'
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
@@ -57,6 +58,12 @@ const mdxComponents = {
   GalleryImage,
   Callout,
   pre: Pre,
+  a: ({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) => {
+    if (href && href.startsWith('http')) {
+      return <LinkPreview href={href}>{children}</LinkPreview>
+    }
+    return <a href={href} {...props}>{children}</a>
+  },
   figure: ({ children, ...props }: ComponentPropsWithoutRef<'figure'>) => {
     const figureProps = props as { 'data-rehype-pretty-code-figure'?: string }
     if (figureProps['data-rehype-pretty-code-figure'] !== undefined) {
