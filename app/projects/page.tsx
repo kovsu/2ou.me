@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
   title: 'Work - KonvSuu',
-  description: 'Projects and things I have built.',
+  description: 'Personal projects and open source work I maintain.',
 }
 
 interface GitHubData {
@@ -98,7 +98,7 @@ export default async function ProjectsPage() {
             PROJECTS
           </h1>
           <p className="text-muted-foreground">
-            Projects and things I have built.
+            Personal projects and open source work I maintain.
           </p>
         </div>
 
@@ -113,6 +113,7 @@ export default async function ProjectsPage() {
                 description={project.description}
                 logo={project.logo}
                 link={project.link}
+                type={project.type}
                 stars={ghData.stargazers_count}
                 language={ghData.language}
                 languageColor={

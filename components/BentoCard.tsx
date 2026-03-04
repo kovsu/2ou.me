@@ -9,6 +9,7 @@ interface BentoCardProps {
   description: string
   logo: string
   link: string
+  type?: 'personal' | 'maintainer'
   stars?: number
   language?: string
   languageColor?: string
@@ -19,6 +20,7 @@ export function BentoCard({
   description,
   logo,
   link,
+  type,
   stars,
   language,
   languageColor,
@@ -69,6 +71,11 @@ export function BentoCard({
           <span className="flex items-center gap-1">
             <Icon icon="carbon:star" className="w-3.5 h-3.5" />
             {stars.toLocaleString()}
+          </span>
+        )}
+        {type && (
+          <span className="ml-auto">
+            {type === 'personal' ? 'personal' : 'maintainer'}
           </span>
         )}
       </div>
