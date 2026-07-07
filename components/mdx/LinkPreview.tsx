@@ -65,36 +65,36 @@ export function LinkPreview({ href, children }: LinkPreviewProps) {
       </a>
       {visible && (
         <span
-          className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-50 pointer-events-auto animate-[preview-in_150ms_ease-out]"
+          className="pointer-events-auto absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 animate-[preview-in_150ms_ease-out]"
           onMouseEnter={show}
           onMouseLeave={hide}
         >
-          <span className="block w-72 bg-background border border-foreground/10 shadow-lg overflow-hidden not-prose">
+          <span className="not-prose block w-72 overflow-hidden border border-border bg-surface">
             {/* OG image */}
             {ogData?.image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={ogData.image}
                 alt=""
-                className="block w-full aspect-[1.91/1] object-cover"
+                className="block aspect-[1.91/1] w-full object-cover"
               />
             )}
             {/* Meta */}
             <span className="block px-3 py-2">
               {loading ? (
                 <span className="block space-y-1.5">
-                  <span className="block h-3 w-3/4 bg-foreground/5 animate-pulse" />
-                  <span className="block h-3 w-full bg-foreground/5 animate-pulse" />
+                  <span className="block h-3 w-3/4 animate-pulse bg-border" />
+                  <span className="block h-3 w-full animate-pulse bg-border" />
                 </span>
               ) : (
                 <>
                   {ogData?.title && (
-                    <span className="block text-xs font-medium text-foreground line-clamp-1">
+                    <span className="block line-clamp-1 text-copy-13 font-medium text-foreground">
                       {ogData.title}
                     </span>
                   )}
                   {ogData?.description && (
-                    <span className="block text-xs text-muted-foreground line-clamp-2 leading-relaxed mt-0.5">
+                    <span className="mt-0.5 block line-clamp-2 text-copy-13 text-muted-foreground">
                       {ogData.description}
                     </span>
                   )}

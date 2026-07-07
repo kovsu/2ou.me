@@ -21,13 +21,13 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="absolute top-3 right-3 p-1.5 rounded text-white/30 hover:text-white/70 hover:bg-white/10 transition-all duration-200"
+      className="absolute right-3 top-3 p-1.5 text-white/30 transition-colors duration-150 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white/70"
       aria-label="Copy code"
     >
       {copied ? (
-        <Icon icon="carbon:checkmark" className="w-4 h-4 text-green-400" />
+        <Icon icon="carbon:checkmark" className="size-4 text-accent" aria-hidden />
       ) : (
-        <Icon icon="carbon:copy" className="w-4 h-4" />
+        <Icon icon="carbon:copy" className="size-4" aria-hidden />
       )}
     </button>
   )

@@ -1,12 +1,24 @@
 import { Metadata } from 'next'
-import Link from 'next/link'
 import { projects } from '@/.velite'
 import { BentoCard } from '@/components/BentoCard'
-import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
-  title: 'Work - KonvSuu',
+  title: 'Projects',
   description: 'Personal projects and open source work I maintain.',
+  alternates: {
+    canonical: '/projects',
+  },
+  openGraph: {
+    title: 'Projects',
+    description: 'Personal projects and open source work I maintain.',
+    url: '/projects',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Projects',
+    description: 'Personal projects and open source work I maintain.',
+  },
 }
 
 interface GitHubData {
@@ -60,6 +72,16 @@ async function fetchGitHubData(githubUrl: string): Promise<GitHubData> {
 
 export default async function ProjectsPage() {
   const githubDataMap = new Map<string, GitHubData>()
+  const sections = [
+    {
+      title: 'Personal',
+      items: projects.filter((project) => project.type === 'personal'),
+    },
+    {
+      title: 'Maintained',
+      items: projects.filter((project) => project.type === 'maintainer'),
+    },
+  ].filter((section) => section.items.length > 0)
 
   await Promise.all(
     projects.map(async (project) => {
@@ -71,49 +93,22 @@ export default async function ProjectsPage() {
   )
 
   return (
-    <main className="min-h-screen px-6 py-24">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="mb-16">
-          <Link
-            href="/"
-            className={cn(
-              'inline-flex items-center gap-2 mb-12',
-              'text-sm text-muted-foreground hover:text-foreground',
-              'transition-colors duration-200'
-            )}
+    <>
+      <div className="mx-auto mt-20 w-full max-w-4xl space-y-2">
+        {sections.flatMap((section, sectionIndex) => [
+          <h2
+            key={`${section.title}-title`}
+            className={`px-4 pb-4 font-mono text-label-12 uppercase tracking-[0.34em] text-accent ${sectionIndex > 0 ? 'pt-8' : ''}`}
           >
-            <span>←</span>
-            Home
-          </Link>
-
-          <div className="flex items-center gap-4 mb-8">
-            <span className="font-mono text-sm text-foreground">002</span>
-            <span className="font-mono text-sm text-muted-foreground">/</span>
-            <span className="font-mono text-sm text-muted-foreground">PROJECTS</span>
-            <div className="flex-1 h-px bg-foreground/10" />
-          </div>
-
-          <h1 className="text-4xl font-semibold tracking-tight mb-4">
-            PROJECTS
-          </h1>
-          <p className="text-muted-foreground">
-            Personal projects and open source work I maintain.
-          </p>
-        </div>
-
-        {/* Projects */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {projects.map((project) => {
+            {section.title}
+          </h2>,
+          ...section.items.map((project) => {
             const ghData = githubDataMap.get(project.title) || {}
             return (
               <BentoCard
                 key={project.title}
                 title={project.title}
-                description={project.description}
-                logo={project.logo}
                 link={project.link}
-                type={project.type}
                 stars={ghData.stargazers_count}
                 language={ghData.language}
                 languageColor={
@@ -121,13 +116,14 @@ export default async function ProjectsPage() {
                 }
               />
             )
-          })}
-        </div>
-
-        {projects.length === 0 && (
-          <p className="text-muted-foreground">No projects yet.</p>
-        )}
+          }),
+        ])}
       </div>
-    </main>
+
+      {projects.length === 0 && (
+        <p className="text-copy-16 text-muted-foreground">No projects yet.</p>
+      )}
+
+    </>
   )
 }

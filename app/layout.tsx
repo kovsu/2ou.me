@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Noto_Sans_SC, JetBrains_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { ViewTransitions } from "@/components/ViewTransitions";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
 });
 
 const notoSansSC = Noto_Sans_SC({
@@ -25,11 +23,43 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://2ou.me"),
-  title: "KonvSuu",
-  description: "Frontend Developer",
+  title: {
+    default: "KonvSuu",
+    template: "%s - KonvSuu",
+  },
+  description:
+    "A quiet engineering record for frontend tooling, open source, and the parts still being learned.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "KonvSuu",
+    description:
+      "A quiet engineering record for frontend tooling, open source, and the parts still being learned.",
+    url: "/",
+    siteName: "KonvSuu",
+    type: "website",
+    locale: "zh_CN",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KonvSuu",
+    description:
+      "A quiet engineering record for frontend tooling, open source, and the parts still being learned.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  creator: "KonvSuu",
   icons: {
     icon: "/monochrome.svg",
+    apple: "/monochrome.svg",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0b0b",
 };
 
 export default function RootLayout({
@@ -39,20 +69,13 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      suppressHydrationWarning
+      lang="zh-CN"
       className={`${spaceGrotesk.variable} ${notoSansSC.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen bg-background text-foreground font-sans antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-          <SmoothScroll>
-            <ViewTransitions />
-            <div className="accent-lines">
-              <div className="accent-lines-inner" />
-            </div>
-            {children}
-          </SmoothScroll>
-        </ThemeProvider>
+        <SmoothScroll>
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

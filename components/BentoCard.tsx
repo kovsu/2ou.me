@@ -1,15 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import { Icon } from '@iconify/react'
 import { cn } from '@/lib/utils'
 
 interface BentoCardProps {
   title: string
-  description: string
-  logo: string
   link: string
-  type?: 'personal' | 'maintainer'
   stars?: number
   language?: string
   languageColor?: string
@@ -17,10 +13,7 @@ interface BentoCardProps {
 
 export function BentoCard({
   title,
-  description,
-  logo,
   link,
-  type,
   stars,
   language,
   languageColor,
@@ -31,37 +24,22 @@ export function BentoCard({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        'flex flex-col p-6 border border-foreground/10 bg-background',
-        'hover:border-foreground/20',
-        'transition-all duration-300 group'
+        'group flex min-h-16 flex-col gap-2 rounded-2xl px-4 py-4 md:flex-row md:items-center md:gap-4',
+        'transition-[background-color,color] duration-150',
+        '[@media(hover:hover)]:hover:bg-foreground/5',
       )}
     >
-      <div className="flex items-start gap-4 flex-1">
-        <Image
-          src={logo}
-          alt={title}
-          width={48}
-          height={48}
-          className={cn(
-            'w-12 h-12 object-contain',
-            'grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100',
-            'transition-all duration-300'
-          )}
-        />
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold mb-2">{title}</h3>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-      </div>
+      <span className="min-w-0 text-copy-18 font-medium text-foreground">
+        {title}
+      </span>
 
-      <div className={cn(
-        'flex items-center gap-4 mt-4 pt-4 border-t border-foreground/5',
-        'text-xs text-muted-foreground font-mono h-6'
-      )}>
+      <span className="hidden h-px min-w-8 flex-1 bg-foreground/10 md:block" />
+
+      <span className="flex shrink-0 items-center gap-3 font-mono text-label-11 text-muted-foreground">
         {language && (
           <span className="flex items-center gap-1.5">
             <span
-              className="w-2.5 h-2.5 rounded-full"
+              className="size-2 rounded-full"
               style={{ backgroundColor: languageColor || '#888' }}
             />
             {language}
@@ -69,16 +47,11 @@ export function BentoCard({
         )}
         {stars !== undefined && (
           <span className="flex items-center gap-1">
-            <Icon icon="carbon:star" className="w-3.5 h-3.5" />
+            <Icon icon="carbon:star" className="size-3.5" />
             {stars.toLocaleString()}
           </span>
         )}
-        {type && (
-          <span className="ml-auto">
-            {type === 'personal' ? 'personal' : 'maintainer'}
-          </span>
-        )}
-      </div>
+      </span>
     </a>
   )
 }

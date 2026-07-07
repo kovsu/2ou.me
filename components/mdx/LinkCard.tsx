@@ -16,24 +16,24 @@ export function LinkCard({ href, title, description }: LinkCardProps) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="my-6 flex items-center justify-between gap-4 border border-foreground/10 p-5 hover:border-accent/50 transition-colors not-prose group"
+      className="not-prose group my-6 flex items-center justify-between gap-4 border border-border bg-surface p-5 transition-colors duration-150 [@media(hover:hover)]:hover:border-accent/40"
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 mb-1">
-          <Icon icon="carbon:link" className="w-4 h-4 text-muted-foreground shrink-0" />
-          <span className="font-medium text-foreground group-hover:text-accent transition-colors truncate">
+        <div className="mb-1 flex items-center gap-2">
+          <Icon icon="carbon:link" className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="truncate text-copy-16 font-medium text-foreground transition-colors duration-150 [@media(hover:hover)]:group-hover:text-accent">
             {title}
           </span>
         </div>
         {description && (
-          <p className="text-sm text-muted-foreground truncate pl-6">
+          <p className="truncate pl-6 text-copy-14 text-muted-foreground">
             {description}
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+      <div className="flex shrink-0 items-center gap-2 font-mono text-label-11 text-muted-foreground">
         <span>{domain}</span>
-        <Icon icon="carbon:arrow-up-right" className="w-3.5 h-3.5" />
+        <Icon icon="carbon:arrow-up-right" className="size-3.5" aria-hidden />
       </div>
     </a>
   )

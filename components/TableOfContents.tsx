@@ -52,9 +52,9 @@ function TocTree({
                   onLinkClick?.()
                 }}
                 className={cn(
-                  'block text-xs transition-all duration-200 relative',
+                  'relative block text-copy-13 transition-colors duration-150',
                   isActive
-                    ? 'text-foreground font-medium pl-2 before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 before:w-1 before:h-1 before:bg-foreground'
+                    ? 'pl-2 font-medium text-muted-foreground before:absolute before:left-0 before:top-1/2 before:size-1 before:-translate-y-1/2 before:bg-accent'
                     : 'text-muted-foreground/60 hover:text-foreground'
                 )}
               >
@@ -94,7 +94,6 @@ export function TableOfContents({ links }: TableOfContentsProps) {
     const articleHeight = rect.height
     const windowHeight = window.innerHeight
 
-    // 从文章开始到文章结束的进度
     const start = articleOffsetTop
     const end = articleOffsetTop + articleHeight - windowHeight
     const current = scrollTop
@@ -162,7 +161,7 @@ export function TableOfContents({ links }: TableOfContentsProps) {
   if (!links?.length) return null
 
   return (
-    <nav className="font-mono text-sm">
+    <nav className="font-mono text-copy-13">
       {/* Mobile toggle */}
       <button
         className="xl:hidden flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors focus-visible:ring-1 focus-visible:ring-foreground/50"
@@ -187,12 +186,12 @@ export function TableOfContents({ links }: TableOfContentsProps) {
         isOpen ? 'mt-4 max-h-[500px]' : 'max-h-0 xl:max-h-none'
       )}>
         {/* Header & Progress bar - desktop only */}
-        <div className="hidden xl:block mb-4 space-y-2">
-          <span className="text-xs text-muted-foreground">ON THIS PAGE</span>
+        <div className="mb-4 hidden xl:block">
+          <span className="text-label-11 uppercase tracking-[0.14em] text-muted-foreground/60">ON THIS PAGE</span>
           <div className="flex items-center gap-3">
-            <div className="w-24 h-px bg-foreground/10 relative overflow-hidden">
+            <div className="relative h-px w-24 overflow-hidden bg-foreground/10">
               <div 
-                className="absolute inset-y-0 left-0 bg-foreground"
+                className="absolute inset-y-0 left-0 bg-foreground/35"
                 style={{ width: `${progress}%` }}
               />
             </div>

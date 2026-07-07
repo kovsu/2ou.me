@@ -2,7 +2,6 @@
 
 import { ReactNode } from 'react'
 import { Icon } from '@iconify/react'
-import { cn } from '@/lib/utils'
 
 type CalloutType = 'note' | 'tip' | 'important' | 'warning' | 'caution'
 
@@ -12,37 +11,12 @@ interface CalloutProps {
   children: ReactNode
 }
 
-const calloutConfig: Record<CalloutType, { icon: string; color: string; bg: string; border: string }> = {
-  note: {
-    icon: 'carbon:information',
-    color: 'text-blue-600 dark:text-blue-400',
-    bg: 'bg-blue-500/5',
-    border: 'border-blue-500/20',
-  },
-  tip: {
-    icon: 'carbon:idea',
-    color: 'text-emerald-600 dark:text-emerald-400',
-    bg: 'bg-emerald-500/5',
-    border: 'border-emerald-500/20',
-  },
-  important: {
-    icon: 'carbon:warning-alt',
-    color: 'text-purple-600 dark:text-purple-400',
-    bg: 'bg-purple-500/5',
-    border: 'border-purple-500/20',
-  },
-  warning: {
-    icon: 'carbon:warning',
-    color: 'text-amber-600 dark:text-amber-400',
-    bg: 'bg-amber-500/5',
-    border: 'border-amber-500/20',
-  },
-  caution: {
-    icon: 'carbon:close-outline',
-    color: 'text-red-600 dark:text-red-400',
-    bg: 'bg-red-500/5',
-    border: 'border-red-500/20',
-  },
+const calloutIcons: Record<CalloutType, string> = {
+  note: 'carbon:information',
+  tip: 'carbon:idea',
+  important: 'carbon:warning-alt',
+  warning: 'carbon:warning',
+  caution: 'carbon:close-outline',
 }
 
 const calloutTitles: Record<CalloutType, string> = {
@@ -54,22 +28,15 @@ const calloutTitles: Record<CalloutType, string> = {
 }
 
 export function Callout({ type = 'note', title, children }: CalloutProps) {
-  const config = calloutConfig[type]
   const displayTitle = title || calloutTitles[type]
 
   return (
-    <div
-      className={cn(
-        'my-6 border-l-2 p-4 not-prose',
-        config.bg,
-        config.border
-      )}
-    >
-      <div className={cn('flex items-center gap-2 font-medium mb-2', config.color)}>
-        <Icon icon={config.icon} className="w-4 h-4" />
-        <span className="text-sm">{displayTitle}</span>
+    <div className="not-prose my-6 border border-border bg-surface p-4">
+      <div className="mb-2 flex items-center gap-2 font-mono text-label-12 uppercase text-accent">
+        <Icon icon={calloutIcons[type]} className="size-4" aria-hidden />
+        <span>{displayTitle}</span>
       </div>
-      <div className="text-sm text-foreground/80 [&>p]:my-0">
+      <div className="text-copy-14 text-foreground/80 [&>p]:my-0">
         {children}
       </div>
     </div>

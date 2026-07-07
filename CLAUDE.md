@@ -42,6 +42,6 @@ Blog posts use runtime MDX evaluation. Custom MDX components are in `components/
 - Path alias: `@/*` maps to project root
 - Theme switching via `next-themes` with system preference detection
 - Smooth scrolling via Lenis (`components/SmoothScroll.tsx`)
-- Scroll-triggered animations via IntersectionObserver (`components/ScrollReveal.tsx`)
+- First-screen reveal animations via CSS classes in `app/globals.css`
 - OG images are generated per-route (`opengraph-image.tsx` files)
 - Images are unoptimized (`next.config.ts`) — static export friendly
