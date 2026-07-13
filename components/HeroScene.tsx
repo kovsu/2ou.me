@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import * as THREE from 'three'
+import { cn } from '@/lib/utils'
 
 const fontUrls = {
   500: '/fonts/SpaceGrotesk-500.ttf',
@@ -128,10 +130,17 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
-function BackdropPlane() {
+function BackdropPlane({
+  active,
+  reducedMotion,
+}: {
+  active: boolean
+  reducedMotion: boolean
+}) {
   const resolution = useMemo(() => new THREE.Vector2(1, 1), [])
   const pointer = useRef(new THREE.Vector2(0.68, 0.52))
   const targetPointer = useRef(new THREE.Vector2(0.68, 0.52))
+  const { gl, invalidate, size, viewport } = useThree()
   const uniforms = useMemo(() => ({
     u_pointer: { value: pointer.current },
     u_resolution: { value: resolution },
@@ -139,6 +148,15 @@ function BackdropPlane() {
   }), [resolution])
 
   useEffect(() => {
+    gl.getDrawingBufferSize(resolution)
+    invalidate()
+  }, [gl, invalidate, resolution, size.height, size.width, viewport.dpr])
+
+  useEffect(() => {
+    invalidate()
+
+    if (!active || reducedMotion) return
+
     const onPointerMove = (event: PointerEvent) => {
       targetPointer.current.set(
         event.clientX / window.innerWidth,
@@ -149,14 +167,14 @@ function BackdropPlane() {
     window.addEventListener('pointermove', onPointerMove)
 
     return () => window.removeEventListener('pointermove', onPointerMove)
-  }, [])
+  }, [active, invalidate, reducedMotion])
 
-  useFrame(({ clock, gl }) => {
-    const elapsed = clock.getElapsedTime()
+  useFrame(({ clock }) => {
+    if (!active || reducedMotion) return
 
-    gl.getDrawingBufferSize(resolution)
     pointer.current.lerp(targetPointer.current, 0.05)
-    uniforms.u_time.value = elapsed
+    // eslint-disable-next-line react-hooks/immutability -- three.js uniforms are mutated per frame by design
+    uniforms.u_time.value = clock.getElapsedTime()
   })
 
   return (
@@ -188,9 +206,15 @@ function RevealLine({
 }: RevealLineProps) {
   const baseRef = useRef<TroikaTextMesh | null>(null)
   const bandRef = useRef<TroikaTextMesh | null>(null)
+  const finishedRef = useRef(false)
   const readyTimeRef = useRef<number | null>(null)
   const wakeRef = useRef<TroikaTextMesh | null>(null)
   const reducedMotion = usePrefersReducedMotion()
+  const { invalidate } = useThree()
+
+  useEffect(() => {
+    invalidate()
+  }, [invalidate, reducedMotion])
 
   useFrame(({ clock }) => {
     const base = baseRef.current
@@ -200,17 +224,23 @@ function RevealLine({
     if (reducedMotion) {
       if (base) {
         base.fillOpacity = opacity
+        base.clipRect = undefined
       }
+      finishedRef.current = true
       return
     }
 
+    if (finishedRef.current) return
+
     if (!base || !band || !wake) {
+      invalidate()
       return
     }
 
     const bounds = band.textRenderInfo?.blockBounds
 
     if (!bounds) {
+      invalidate()
       return
     }
 
@@ -249,6 +279,17 @@ function RevealLine({
       head - bandWidth * 0.12,
       top + inset,
     ]
+
+    if (sweep >= 1.3) {
+      base.fillOpacity = opacity
+      base.clipRect = undefined
+      band.visible = false
+      wake.visible = false
+      finishedRef.current = true
+      return
+    }
+
+    invalidate()
   })
 
   return (
@@ -266,6 +307,7 @@ function RevealLine({
         fontSize={fontSize}
         fontWeight={fontWeight}
         lineHeight={1}
+        onSync={invalidate}
         sdfGlyphSize={128}
         textAlign="center"
         whiteSpace="nowrap"
@@ -287,6 +329,7 @@ function RevealLine({
             fontSize={fontSize}
             fontWeight={fontWeight}
             lineHeight={1}
+            onSync={invalidate}
             renderOrder={1}
             sdfGlyphSize={128}
             textAlign="center"
@@ -307,6 +350,7 @@ function RevealLine({
             fontSize={fontSize}
             fontWeight={fontWeight}
             lineHeight={1}
+            onSync={invalidate}
             renderOrder={2}
             sdfGlyphSize={128}
             textAlign="center"
@@ -327,8 +371,12 @@ function TitleText() {
     .filter((line) => line.kind === 'headline')
     .reduce((longest, line) => Math.max(longest, line.text.length), 0)
   const fitHeadlinePx = (size.width - 32) / (longestHeadline * 0.54)
+  const fitHeadlineHeightPx = size.height / 3.55
   const desiredHeadlinePx = Math.min(78, Math.max(28, size.width * 0.082))
-  const headlinePx = Math.max(20, Math.min(desiredHeadlinePx, fitHeadlinePx))
+  const headlinePx = Math.max(
+    16,
+    Math.min(desiredHeadlinePx, fitHeadlinePx, fitHeadlineHeightPx),
+  )
   const headlineSize = headlinePx * pxToWorld
   const introSize = Math.min(18, Math.max(15, headlinePx * 0.24)) * pxToWorld
   const lineGap = headlineSize * 0.94
@@ -338,19 +386,19 @@ function TitleText() {
   const introColor = '#a8b0b9'
   const totalDuration = 3.2
   const totalLength = titleLines.reduce((total, line) => total + line.text.length, 0)
-  let cursor = 0
 
   return (
     <>
       {titleLines.map((line, index) => {
         const length = line.text.length
-        const start = 0.1 + (cursor / totalLength) * totalDuration
+        const previousLength = titleLines
+          .slice(0, index)
+          .reduce((total, previousLine) => total + previousLine.text.length, 0)
+        const start = 0.1 + (previousLength / totalLength) * totalDuration
         const duration = Math.max(0.28, (length / totalLength) * totalDuration)
         const y = line.kind === 'intro'
           ? introY
           : firstHeadlineY - (index - 1) * lineGap
-
-        cursor += length
 
         return (
           <RevealLine
@@ -372,11 +420,21 @@ function TitleText() {
 }
 
 export function HeroBackdrop() {
+  const isHome = usePathname() === '/'
+  const reducedMotion = usePrefersReducedMotion()
+
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div
+      aria-hidden
+      className={cn(
+        'pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-200',
+        isHome ? 'opacity-100' : 'opacity-0',
+      )}
+    >
       <Canvas
         camera={{ position: [0, 0, 1] }}
         dpr={[1, 1.5]}
+        frameloop={isHome && !reducedMotion ? 'always' : 'demand'}
         gl={{
           antialias: false,
           depth: false,
@@ -384,7 +442,7 @@ export function HeroBackdrop() {
           stencil: false,
         }}
       >
-        <BackdropPlane />
+        <BackdropPlane active={isHome} reducedMotion={reducedMotion} />
       </Canvas>
     </div>
   )
@@ -392,8 +450,12 @@ export function HeroBackdrop() {
 
 export function HeroTitle() {
   return (
-    <div className="shader-copy-in delay-100 relative mx-auto h-[13rem] w-full max-w-[64rem] md:h-[16.5rem]">
+    <div
+      aria-hidden
+      className="shader-copy-in delay-100 relative mx-auto h-36 w-full max-w-[64rem] md:h-[16.5rem] [@media(max-height:640px)_and_(orientation:landscape)]:h-36"
+    >
       <Canvas
+        frameloop="demand"
         camera={{ position: [0, 0, 10], zoom: 1 }}
         dpr={[1, 2]}
         gl={{
@@ -407,13 +469,6 @@ export function HeroTitle() {
       >
         <TitleText />
       </Canvas>
-      <div className="sr-only">
-        <p>I&apos;m Konv Suu.</p>
-        <p>
-          I focus on frontend tooling, developer experience, and open-source
-          maintenance.
-        </p>
-      </div>
     </div>
   )
 }

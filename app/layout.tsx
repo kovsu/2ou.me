@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, Noto_Sans_SC, JetBrains_Mono } from "next/font/google";
+import { Noto_Sans_SC, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500"],
+// Self-hosted variable font (wght 200-700, latin subset). Local files let
+// next/font read real metrics and emit a proper size-adjusted fallback,
+// which the Google Fonts pipeline cannot do for this font yet.
+const mozillaText = localFont({
+  variable: "--font-mozilla-text",
+  src: "./fonts/MozillaText.woff2",
+  weight: "200 700",
 });
 
 const notoSansSC = Noto_Sans_SC({
@@ -23,10 +27,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://2ou.me"),
-  title: {
-    default: "KonvSuu",
-    template: "%s - KonvSuu",
-  },
+  title: "KonvSuu",
   description:
     "A quiet engineering record for frontend tooling, open source, and the parts still being learned.",
   alternates: {
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "KonvSuu",
     type: "website",
-    locale: "zh_CN",
+    locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
@@ -59,7 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0b",
+  themeColor: "#161719",
 };
 
 export default function RootLayout({
@@ -69,10 +70,11 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="zh-CN"
-      className={`${spaceGrotesk.variable} ${notoSansSC.variable} ${jetbrainsMono.variable}`}
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${mozillaText.variable} ${notoSansSC.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased">
+      <body className="min-h-dvh bg-background text-foreground font-sans antialiased">
         <SmoothScroll>
           {children}
         </SmoothScroll>

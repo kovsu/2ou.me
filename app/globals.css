@@ -7,15 +7,22 @@
  */
 
 :root {
-  --background: oklch(0.13 0.004 250);
+  color-scheme: dark;
+  --background: oklch(0.16 0.004 250);
   --foreground: oklch(0.92 0.004 250);
-  --muted: oklch(0.19 0.005 250);
-  --surface: oklch(0.17 0.005 250);
+  --muted: oklch(0.22 0.005 250);
+  --surface: oklch(0.2 0.005 250);
   --muted-foreground: oklch(0.62 0.006 250);
   --border: color-mix(in oklab, var(--foreground) 11%, transparent);
   --accent: oklch(0.73 0.08 240);
   --accent-foreground: oklch(0.13 0.004 250);
   --mark: color-mix(in oklab, var(--foreground) 16%, transparent);
+  /* Semantic status hues, callout labels only. Same quiet chroma family as
+     accent; always paired with an icon and label, never color alone. */
+  --status-tip: oklch(0.73 0.08 160);
+  --status-important: oklch(0.73 0.08 290);
+  --status-warning: oklch(0.78 0.09 85);
+  --status-caution: oklch(0.7 0.1 25);
 }
 
 @theme inline {
@@ -27,17 +34,30 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --font-sans: var(--font-space-grotesk), var(--font-noto-sans-sc), system-ui, sans-serif;
+  --color-status-tip: var(--status-tip);
+  --color-status-important: var(--status-important);
+  --color-status-warning: var(--status-warning);
+  --color-status-caution: var(--status-caution);
+  --font-sans: var(--font-mozilla-text), -apple-system, BlinkMacSystemFont, "PingFang SC", var(--font-noto-sans-sc), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @theme {
   --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
 
+  --container-shell: 75rem;
+  --container-content: 56rem;
+  --container-reading: 45rem;
+  --container-article-lede: 36rem;
+
+  --radius-surface: 0.375rem;
+
   --text-label-11: 11px;
   --text-label-11--line-height: 1.45;
   --text-label-12: 12px;
   --text-label-12--line-height: 1.5;
+  --text-control-13: 13px;
+  --text-control-13--line-height: 18px;
   --text-copy-13: 13px;
   --text-copy-13--line-height: 1.6;
   --text-copy-14: 14px;
@@ -47,13 +67,19 @@
   --text-copy-18: 18px;
   --text-copy-18--line-height: 1.65;
   --text-title-20: 20px;
-  --text-title-20--line-height: 1.35;
+  --text-title-20--line-height: 28px;
   --text-title-24: 24px;
-  --text-title-24--line-height: 1.25;
-  --text-display-48: 48px;
-  --text-display-48--line-height: 1.02;
-  --text-display-72: 72px;
-  --text-display-72--line-height: 1;
+  --text-title-24--line-height: 32px;
+  --text-page-32: 32px;
+  --text-page-32--line-height: 1.125;
+  --text-page-32--letter-spacing: -0.018em;
+  --text-article-32: 32px;
+  --text-article-32--line-height: 38px;
+  --text-article-48: 48px;
+  --text-article-48--line-height: 52px;
+  --text-display-56: 56px;
+  --text-display-56--line-height: 1;
+  --text-display-56--letter-spacing: -0.022em;
 }
 
 html {
@@ -112,7 +138,7 @@ li {
 }
 
 :focus-visible {
-  outline: 1px solid color-mix(in oklab, var(--accent) 75%, transparent);
+  outline: 2px solid color-mix(in oklab, var(--accent) 75%, transparent);
   outline-offset: 3px;
 }
 
@@ -125,30 +151,36 @@ li {
 }
 
 ::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
   background: color-mix(in oklab, var(--foreground) 28%, transparent);
 }
 
-@keyframes fade-in-up {
+.delay-100 { animation-delay: 100ms; }
+.delay-300 { animation-delay: 300ms; }
+
+/* One quiet single-stage entrance per route; Troika owns anything longer.
+   No `to` keyframe: the element settles back to transform none, so sticky
+   descendants are unaffected once the entrance ends. */
+@keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(8px);
   }
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.5s ease-out forwards;
+.page-enter {
+  animation: page-enter 0.35s var(--ease-soft) backwards;
 }
 
-.delay-100 { animation-delay: 100ms; }
-.delay-200 { animation-delay: 200ms; }
-.delay-300 { animation-delay: 300ms; }
-.delay-400 { animation-delay: 400ms; }
-.delay-500 { animation-delay: 500ms; }
-.delay-550 { animation-delay: 550ms; }
+/* Timeline landing feedback: the row jumped to flashes accent, then settles.
+   Event feedback only — no state survives the animation. */
+@keyframes landing-settle {
+  from { color: var(--accent); }
+}
+
+.writing-row:target h2 {
+  animation: landing-settle 0.8s ease-out;
+}
 
 @keyframes hero-fade {
   from { opacity: 0; }
@@ -176,35 +208,45 @@ li {
   animation: shader-copy-in 0.75s var(--ease-soft) forwards;
 }
 
-.glass-card,
-.writing-glass {
-  position: relative;
-  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
-  border-radius: 24px;
-  background: color-mix(in oklab, var(--background) 32%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--foreground) 7%, transparent),
-    0 18px 70px color-mix(in oklab, black 18%, transparent);
-  backdrop-filter: blur(18px);
+@keyframes link-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
 }
 
+/* Route glow echoes the home shader; PageGlow drifts it toward the pointer. */
+.page-glow {
+  background: radial-gradient(
+    90rem 42rem at 50% -10rem,
+    color-mix(in oklab, var(--accent) 12%, transparent),
+    transparent 70%
+  );
+}
+
+/* Film grain over the whole viewport; static, so reduced-motion safe. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Branded glass material with a bounded compositor-friendly blur. */
 .glass-chip {
   border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
   border-radius: 9999px;
   background: color-mix(in oklab, var(--background) 34%, transparent);
+  background-image: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--foreground) 8%, transparent),
+    transparent 45%
+  );
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
-  backdrop-filter: blur(18px);
-}
-
-.writing-glass {
-  background: color-mix(in oklab, var(--background) 74%, transparent);
-  backdrop-filter: blur(22px);
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-}
-
-.writing-content {
-  position: relative;
-  z-index: 1;
+  backdrop-filter: blur(8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -250,8 +292,25 @@ li {
   opacity: 1;
 }
 
+.prose :is(ul, ol) {
+  padding-inline-start: 1.5rem;
+}
+
+/* 8px between items; nested lists join the rhythm instead of adding air. */
+.prose :is(ul, ol) li {
+  margin-block: 0.25rem;
+}
+
+.prose li :is(ul, ol) {
+  margin-block: 0.25rem;
+}
+
 .prose :is(ul, ol) li::marker {
-  color: var(--muted-foreground);
+  color: var(--mark);
+}
+
+.prose ol li::marker {
+  font-variant-numeric: tabular-nums;
 }
 
 .prose pre {
@@ -268,22 +327,34 @@ li {
 figure[data-rehype-pretty-code-figure] {
   position: relative;
   margin: 1.5rem 0;
+  background: oklch(0.14 0.004 250);
+  border: 1px solid color-mix(in oklab, white 9%, transparent);
+  border-radius: 0.375rem;
+  overflow: hidden;
 }
 
+/* The window header owns controls; the code body keeps equal reading space. */
 figure[data-rehype-pretty-code-figure] pre {
-  padding: 1rem 0;
-  background: oklch(0.12 0.004 250);
-  border: 1px solid color-mix(in oklab, white 9%, transparent);
+  padding: 1.5rem 0;
+  background: transparent;
   overflow-x: auto;
 }
 
+figure[data-rehype-pretty-code-figure] pre:focus-visible {
+  outline: none;
+}
+
+figure[data-rehype-pretty-code-figure]:has(pre:focus-visible) {
+  border-color: color-mix(in oklab, var(--accent) 75%, transparent);
+}
+
 pre [data-line] {
-  padding: 0 1rem;
+  padding: 0 1.5rem;
 }
 
 pre code {
-  font-size: 0.875rem;
-  line-height: 1.7;
+  font-size: 13px;
+  line-height: calc(22 / 13);
 }
 
 code[data-line-numbers] {
@@ -309,8 +380,26 @@ code[data-line-numbers] > [data-line]::before {
   padding: 0.125rem 0.25rem;
 }
 
+/* Keyboard keys: the inline-code treatment plus a firmer key outline. */
+.prose kbd {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 500;
+  padding: 0.1em 0.4em;
+  border-radius: 4px;
+  background: var(--surface);
+  outline: 1px solid color-mix(in oklab, var(--foreground) 16%, transparent);
+  outline-offset: -1px;
+  color: var(--foreground);
+}
+
+/* Natural size capped by the measure, centered; never upscaled. */
 .prose img {
-  border-radius: 0;
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
   outline: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
   outline-offset: -1px;
 }
@@ -318,15 +407,35 @@ code[data-line-numbers] > [data-line]::before {
 .prose figcaption {
   margin-top: 0.75rem;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 12px;
+  line-height: 18px;
   color: var(--muted-foreground);
 }
 
+/* Thematic break: a single centered tick from the timeline vocabulary,
+   not a full-width rule. */
 .prose hr {
   border: 0;
-  height: 1px;
-  background: color-mix(in oklab, var(--foreground) 10%, transparent);
-  margin: 3rem 0;
+  width: 1.25rem;
+  height: 2px;
+  margin: 3rem auto;
+  border-radius: 9999px;
+  background: var(--mark);
+}
+
+/* Footnotes: hairline-separated appendix at 14/22, muted. */
+.prose section[data-footnotes] {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+
+.prose section[data-footnotes] p {
+  margin-block: 0.25rem;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--muted-foreground);
 }
 
 .prose .contains-task-list {
@@ -344,7 +453,7 @@ code[data-line-numbers] > [data-line]::before {
   appearance: none;
   width: 1rem;
   height: 1rem;
-  margin-top: 0.25rem;
+  margin-top: 0.375rem;
   border: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
   background: transparent;
   cursor: pointer;
@@ -365,47 +474,68 @@ code[data-line-numbers] > [data-line]::before {
   line-height: 1rem;
 }
 
+/* A firm rail and quiet wash mark the semantic quote boundary. The slab stays
+   flat, with no card radius, shadow, or decorative oversized punctuation. */
 .prose blockquote {
-  position: relative;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
-  border-left: 3px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-  padding: 1rem 1.5rem;
+  font-size: 16px;
+  line-height: 28px;
+  border: 0;
+  border-inline-start: 2px solid color-mix(in oklab, var(--foreground) 28%, transparent);
+  padding: 1rem 1.25rem;
   margin: 1.5rem 0;
-  background: color-mix(in oklab, var(--muted) 20%, transparent);
-  color: color-mix(in oklab, var(--foreground) 60%, transparent);
-  border-radius: 0;
+  color: color-mix(in oklab, var(--foreground) 80%, transparent);
+  background: color-mix(in oklab, var(--foreground) 3%, transparent);
   quotes: none;
 }
 
-.prose blockquote p {
+.prose blockquote p,
+.article-prose.prose blockquote p {
   margin: 0;
 }
 
-.prose blockquote p:not(:last-child) {
+.prose blockquote p:not(:last-child),
+.article-prose.prose blockquote p:not(:last-child) {
   margin-bottom: 0.75rem;
 }
 
+/* Full reading-measure width; horizontal scrolling lives on the MDX
+   wrapper div, not the table itself. */
 .prose table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
+  width: 100%;
   border-collapse: collapse;
   font-size: 0.875rem;
 }
 
+/* Table voice: mono instrument labels for headers, flush-left first
+   column, hairline rows. Column gaps come from right padding only. */
 .prose thead th {
-  color: var(--foreground);
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
   text-align: left;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid color-mix(in oklab, var(--foreground) 15%, transparent);
+  padding: 0 1.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.prose thead th:last-child {
+  padding-right: 0;
 }
 
 .prose tbody td {
-  color: color-mix(in oklab, var(--foreground) 80%, transparent);
-  padding: 0.75rem 1rem;
+  color: color-mix(in oklab, var(--foreground) 85%, transparent);
+  padding: 0.625rem 1.5rem 0.625rem 0;
   border-bottom: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.prose tbody td:last-child {
+  padding-right: 0;
 }
 
 .prose tbody tr:last-child td {
@@ -413,13 +543,9 @@ code[data-line-numbers] > [data-line]::before {
 }
 
 .article-detail {
-  --article-serif: Charter, Georgia, Palatino, "Times New Roman", "Source Han Serif SC",
-    "Noto Serif CJK SC", "Songti SC", STSong, serif;
-  --article-ink: oklch(0.86 0.006 85);
-  --article-copy: oklch(0.86 0.003 85);
-  --article-muted: oklch(0.54 0.004 85);
-  --article-rule: oklch(0.26 0.004 85);
-  --article-accent: oklch(0.72 0.052 230);
+  --article-ink: var(--foreground);
+  --article-body: color-mix(in oklab, var(--foreground) 92%, transparent);
+  --article-muted: var(--muted-foreground);
 }
 
 .article-detail header > div,
@@ -428,53 +554,51 @@ code[data-line-numbers] > [data-line]::before {
 }
 
 .article-title,
-.article-dek,
-.article-prose.prose h2,
-.article-prose.prose h3,
-.article-prose.prose p,
-.article-prose.prose li,
-.article-prose.prose blockquote {
-  font-family: var(--article-serif);
-}
-
-.article-title,
 .article-prose.prose h2,
 .article-prose.prose h3,
 .article-prose.prose strong {
   color: var(--article-ink);
 }
 
-.article-dek,
-.article-prose.prose blockquote {
+.article-dek {
   color: var(--article-muted);
+}
+
+.article-prose.prose blockquote {
+  color: color-mix(in oklab, var(--article-ink) 80%, transparent);
 }
 
 .article-prose.prose p,
 .article-prose.prose li {
-  color: var(--article-copy);
+  color: var(--article-body);
 }
 
-.article-prose.prose p {
+/* Flow-paragraph margins only; component internals (.not-prose) opt out. */
+.article-prose.prose p:not(:where(.not-prose, .not-prose *)) {
   margin-top: 1rem;
   margin-bottom: 1rem;
 }
 
 .article-prose.prose a:not(.anchor) {
-  color: var(--article-ink);
-  text-decoration-color: color-mix(in oklab, var(--article-accent) 42%, transparent);
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  text-underline-offset: 4px;
+  transition:
+    color 150ms ease-out,
+    text-decoration-color 150ms ease-out,
+    text-underline-offset 150ms ease-out;
 }
 
-.article-prose.prose a:not(.anchor):hover {
-  color: var(--article-accent);
-  text-decoration-color: color-mix(in oklab, var(--article-accent) 76%, transparent);
+@media (hover: hover) {
+  .article-prose.prose a:not(.anchor):hover {
+    color: color-mix(in oklab, var(--accent) 82%, var(--foreground));
+    text-decoration-color: var(--accent);
+    text-underline-offset: 2px;
+  }
 }
 
 .article-prose.prose strong {
   font-weight: 500;
-}
-
-.article-prose.prose blockquote {
-  border-left-color: color-mix(in oklab, var(--article-accent) 34%, transparent);
-  background: transparent;
-  font-style: normal;
 }

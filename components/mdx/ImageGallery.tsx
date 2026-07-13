@@ -26,13 +26,22 @@ export function ImageGallery({ children, caption }: ImageGalleryProps) {
 interface GalleryImageProps {
   src: string
   alt?: string
+  width?: number
+  height?: number
 }
 
-export function GalleryImage({ src, alt }: GalleryImageProps) {
+export function GalleryImage({
+  src,
+  alt,
+  width = 480,
+  height = 256,
+}: GalleryImageProps) {
   return (
     <Image
       src={src}
       alt={alt || ''}
+      width={width}
+      height={height}
       className="h-64 w-auto shrink-0 snap-center border border-foreground/10 object-cover"
     />
   )

@@ -11,10 +11,11 @@ export function getOgMaterialSrc() {
   return materialSrc
 }
 
-export function OgMaterialBackground({ src }: { src: string }) {
+function OgMaterialBackground({ src }: { src: string }) {
   return (
     <img
       src={src}
+      alt=""
       style={{
         position: 'absolute',
         left: -90,

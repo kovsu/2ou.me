@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og'
-import { blog } from '@/.velite'
+import { posts as blog } from '@/lib/posts'
 import { getOgMaterialSrc, OgFrame, OgText } from '@/lib/og'
 
 export const dynamic = 'force-static'

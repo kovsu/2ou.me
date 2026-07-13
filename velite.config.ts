@@ -23,6 +23,7 @@ export default defineConfig({
           date: s.string(),
           category: s.string().optional(),
           tags: s.array(s.string()).optional(),
+          draft: s.boolean().default(false),
           slug: s.path(),
           body: s.mdx(),
           toc: s.toc(),

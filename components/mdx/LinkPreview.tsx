@@ -65,18 +65,18 @@ export function LinkPreview({ href, children }: LinkPreviewProps) {
       </a>
       {visible && (
         <span
-          className="pointer-events-auto absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 animate-[preview-in_150ms_ease-out]"
+          className="pointer-events-auto absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2"
           onMouseEnter={show}
           onMouseLeave={hide}
         >
-          <span className="not-prose block w-72 overflow-hidden border border-border bg-surface">
+          <span className="not-prose block w-72 animate-[link-preview-in_140ms_ease-out] overflow-hidden rounded-surface border border-border bg-surface">
             {/* OG image */}
             {ogData?.image && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={ogData.image}
                 alt=""
-                className="block aspect-[1.91/1] w-full object-cover"
+                className="block aspect-[1.91/1] w-full !rounded-none object-cover !outline-none"
               />
             )}
             {/* Meta */}
