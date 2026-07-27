@@ -1,2 +1,4 @@
 User-Agent: *
 Disallow:
+
+Sitemap: https://2ou.me/sitemap.xml
