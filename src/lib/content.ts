@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { TOCItemType } from 'fumadocs-core/toc'
+import writingMeta from 'virtual:writing-meta'
 
 interface WritingFrontmatter {
   title: string
@@ -9,6 +10,7 @@ interface WritingFrontmatter {
   draft: boolean
   lang: 'en' | 'zh-Hans'
   kind: 'note' | 'tech'
+  scenes: boolean
 }
 
 interface ProjectFrontmatter {
@@ -16,56 +18,65 @@ interface ProjectFrontmatter {
   description?: string
   link: string
   github?: string
-  type: 'personal' | 'member' | 'outside-collaborator'
+  type: 'member' | 'outside-collaborator'
 }
 
-interface CompiledMDX<F> {
-  frontmatter: F
+interface WorkFrontmatter {
+  title: string
+  description?: string
+  link: string
+  github?: string
+}
+
+export interface CompiledPost {
   toc: TOCItemType[]
   structuredData: { contents: { content: string }[] }
   // biome-ignore lint/suspicious/noExplicitAny: MDX component map takes arbitrary prop shapes
   default: ComponentType<{ components?: Record<string, ComponentType<any>> }>
 }
 
-const CJK = /[\u3400-\u9fff\uf900-\ufaff\u3040-\u30ff]/g
+const CJK = /[㐀-鿿豈-﫿぀-ヿ]/g
 
-function readingMinutes(text: string) {
+export function readingMinutes(text: string) {
   const cjk = text.match(CJK)?.length ?? 0
   const latin = text.replace(CJK, ' ').split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(latin / 225 + cjk / 400))
 }
 
-const writingModules = import.meta.glob<CompiledMDX<WritingFrontmatter>>(
-  '../../content/writing/**/*.mdx',
-  { query: { collection: 'writing' }, eager: true },
-)
-const projectModules = import.meta.glob<CompiledMDX<ProjectFrontmatter>>(
+const projectMeta = import.meta.glob<ProjectFrontmatter | undefined>(
   '../../content/projects/**/*.{md,mdx}',
-  { query: { collection: 'projects' }, eager: true },
+  { query: { collection: 'projects' }, eager: true, import: 'frontmatter' },
+)
+
+const workMeta = import.meta.glob<WorkFrontmatter | undefined>(
+  '../../content/works/**/*.{md,mdx}',
+  {
+    query: { collection: 'works' },
+    eager: true,
+    import: 'frontmatter',
+  },
 )
 
 function slugOf(path: string) {
-  return path.replace(/^.*\/content\/(?:writing|projects)\//, '').replace(/\.(mdx|md)$/, '')
+  return path.replace(/^.*\/content\/(?:writing|projects|works)\//, '').replace(/\.(mdx|md)$/, '')
 }
 
-interface Post extends WritingFrontmatter {
+export interface Post extends WritingFrontmatter {
   slug: string
-  toc: TOCItemType[]
-  minutes: number
-  body: CompiledMDX<WritingFrontmatter>['default']
 }
 
-export const posts: Post[] = Object.entries(writingModules)
-  .map(([path, mod]) => {
-    const text = mod.structuredData.contents.map((node) => node.content).join(' ')
-    return {
-      ...mod.frontmatter,
-      slug: slugOf(path),
-      toc: mod.toc,
-      minutes: readingMinutes(text),
-      body: mod.default,
-    }
-  })
+export const posts: Post[] = writingMeta
+  .map((entry) => ({
+    title: entry.title,
+    description: entry.description,
+    date: entry.date,
+    tags: entry.tags ?? [],
+    draft: entry.draft ?? false,
+    scenes: entry.scenes ?? false,
+    lang: entry.lang ?? 'en',
+    kind: entry.kind ?? 'note',
+    slug: entry.slug,
+  }))
   .filter((post) => !import.meta.env.PROD || !post.draft)
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 
@@ -73,7 +84,12 @@ interface Project extends ProjectFrontmatter {
   slug: string
 }
 
-export const projects: Project[] = Object.entries(projectModules).map(([path, mod]) => ({
-  ...mod.frontmatter,
-  slug: slugOf(path),
-}))
+export const projects: Project[] = Object.entries(projectMeta).flatMap(([path, frontmatter]) =>
+  frontmatter ? [{ ...frontmatter, slug: slugOf(path) }] : [],
+)
+
+export type Work = WorkFrontmatter & { slug: string }
+
+export const works: Work[] = Object.entries(workMeta).flatMap(([path, frontmatter]) =>
+  frontmatter ? [{ ...frontmatter, slug: slugOf(path) }] : [],
+)

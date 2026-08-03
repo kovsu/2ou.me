@@ -1,6 +1,7 @@
 import type { ComponentPropsWithoutRef, ComponentType } from 'react'
 import { Callout } from './callout'
 import {
+  Aside,
   Details,
   Exchange,
   ExchangeTurn,
@@ -12,15 +13,15 @@ import {
 } from './blocks'
 import { CodeTabs, FileTree, Pre } from './code'
 import { BarChart, Stat, Stats } from './data'
-import { Compare, Figure, GalleryImage, ImageGallery, Polaroid, Polaroids, Video } from './media'
-import { GitHubCard, LinkCard } from './refs'
-import { ChalkCircle, ChalkUnderline } from '../chalk'
+import { Compare, Figure, GalleryImage, ImageGallery, Sequence, Video, intrinsic } from './media'
+import { GitHubCard, LinkCard, ReferenceEntry, ReferenceList } from './refs'
 
 function Anchor({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
   const external = Boolean(href && /^https?:\/\//.test(href))
   return (
     <a
       href={href}
+      data-external={external ? '' : undefined}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       {...props}
     >
@@ -31,18 +32,39 @@ function Anchor({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
 
 function Table(props: ComponentPropsWithoutRef<'table'>) {
   return (
-    <div className="tablewrap">
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a horizontally scrollable region must be keyboard-reachable (WCAG 2.1.1)
+    <section className="tablewrap" tabIndex={0} aria-label="Table, scrollable horizontally">
       <table {...props} />
-    </div>
+    </section>
   )
+}
+
+type MarkdownImageProps = ComponentPropsWithoutRef<'img'> & {
+  'data-mdx-block-image'?: string | boolean
+}
+
+/** Lone Markdown images become figures; images mixed into prose remain valid inline images. */
+function Img({
+  src,
+  alt,
+  title,
+  'data-mdx-block-image': blockImage,
+  ...imageProps
+}: MarkdownImageProps) {
+  if (typeof src !== 'string') return null
+
+  if (blockImage !== undefined) {
+    return <Figure src={src} alt={alt ?? ''} caption={title ?? undefined} imageProps={imageProps} />
+  }
+
+  return <img {...intrinsic(src)} {...imageProps} src={src} alt={alt ?? ''} title={title} />
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: MDX component map takes arbitrary prop shapes
 export const mdxComponents: Record<string, ComponentType<any>> = {
+  Aside,
   BarChart,
   Callout,
-  ChalkCircle,
-  ChalkUnderline,
   CodeTabs,
   Compare,
   Details,
@@ -53,10 +75,11 @@ export const mdxComponents: Record<string, ComponentType<any>> = {
   GalleryImage,
   GitHubCard,
   ImageGallery,
-  Polaroid,
-  Polaroids,
   LinkCard,
+  ReferenceEntry,
+  ReferenceList,
   Quote,
+  Sequence,
   Stat,
   Stats,
   Step,
@@ -65,6 +88,7 @@ export const mdxComponents: Record<string, ComponentType<any>> = {
   TimelineItem,
   Video,
   a: Anchor,
+  img: Img,
   pre: Pre,
   table: Table,
 }

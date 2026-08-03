@@ -1,21 +1,15 @@
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
+import { NotFound } from './components/not-found'
 
 export function getRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    defaultNotFoundComponent: () => (
-      <main className="page">
-        <div className="col notFound">
-          <p className="aMeta">404</p>
-          <p>This page isn't written yet. The emptiness is accurate.</p>
-          <a className="aBack" href="/">
-            ← Home
-          </a>
-        </div>
-      </main>
-    ),
+    // 'fuzzy' renders the closest matching parent, so /open-source/extra would
+    // serve the whole Open Source page (and its <head>) under a 404 status.
+    notFoundMode: 'root',
+    defaultNotFoundComponent: NotFound,
   })
 }

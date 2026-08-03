@@ -1,11 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { ImageResponse } from 'takumi-js/response'
-import { HomeOG, OG_HEIGHT, OG_WIDTH, ogFonts } from '../lib/og'
-
-const CACHE = {
-  'Cache-Control': 'public, max-age=0, must-revalidate',
-  'CDN-Cache-Control': 'public, max-age=31536000, immutable',
-}
+import { HomeOG, OG_CACHE_HEADERS, OG_HEIGHT, OG_WIDTH, ogFonts } from '../lib/og'
 
 export const Route = createFileRoute('/opengraph-image.png')({
   server: {
@@ -16,7 +11,7 @@ export const Route = createFileRoute('/opengraph-image.png')({
           height: OG_HEIGHT,
           format: 'png',
           fonts: ogFonts,
-          headers: CACHE,
+          headers: OG_CACHE_HEADERS,
         }),
     },
   },

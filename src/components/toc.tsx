@@ -1,75 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { TOCItemType } from 'fumadocs-core/toc'
-import { useReducedMotion } from 'motion/react'
-import rough from 'roughjs'
-
-const HINT_KEY = '2ou:toc-hint'
-
-function TocHint() {
-  const ref = useRef<SVGSVGElement>(null)
-  const [show, setShow] = useState(false)
-  const reduced = useReducedMotion()
-
-  useEffect(() => {
-    if (localStorage.getItem(HINT_KEY)) return
-    setShow(true)
-    const dismiss = () => {
-      localStorage.setItem(HINT_KEY, '1')
-      setShow(false)
-    }
-    const timer = window.setTimeout(dismiss, 6000)
-    window.addEventListener('pointerdown', dismiss, { once: true })
-    return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('pointerdown', dismiss)
-    }
-  }, [])
-
-  useEffect(() => {
-    const svg = ref.current
-    if (!svg || !show) return
-    const rc = rough.svg(svg)
-    const stroke = { stroke: '#b3d6bb', strokeWidth: 1.7, roughness: 1.6, seed: 11 }
-    const shaft = rc.curve(
-      [
-        [6, 29],
-        [30, 15],
-        [58, 11],
-      ],
-      stroke,
-    )
-    const headA = rc.line(58, 11, 46, 5, stroke)
-    const headB = rc.line(58, 11, 47, 19, stroke)
-    for (const node of [shaft, headA, headB]) svg.appendChild(node)
-
-    if (!reduced) {
-      for (const path of svg.querySelectorAll('path')) {
-        const len = path.getTotalLength()
-        path.style.strokeDasharray = `${len}`
-        path.style.strokeDashoffset = '0'
-        path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], {
-          duration: 520,
-          easing: 'ease-out',
-        })
-      }
-    }
-    return () => {
-      svg.replaceChildren()
-    }
-  }, [show, reduced])
-
-  if (!show) return null
-  return (
-    <div className="tocHint" aria-hidden="true">
-      <span>Contents</span>
-      <svg ref={ref} width="66" height="34" viewBox="0 0 66 34" />
-    </div>
-  )
-}
 
 const BAND = 0.62
-const MIN_GAP = 20
+const TARGET_SIZE = 44
+const MIN_GAP = TARGET_SIZE + 4
 const READ_LINE = 130
+
+function useDesktopToc() {
+  const [desktop, setDesktop] = useState(false)
+
+  useEffect(() => {
+    const query = window.matchMedia('(min-width: 1101px)')
+    const sync = () => setDesktop(query.matches)
+    sync()
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
+  return desktop
+}
 
 function relax(tops: number[], gap: number) {
   const out = [...tops]
@@ -152,16 +101,17 @@ function Rail({ items }: { items: TOCItemType[] }) {
         const state = i === readIndex ? 'on' : i < readIndex ? 'past' : 'ahead'
         const segTop = fractions[i] * band
         const segEnd = (fractions[i + 1] ?? 1) * band
+        const labelTop = labelTops[i] * band
+        const maxLinkTop = Math.max(0, band - TARGET_SIZE)
+        const linkTop = Math.min(maxLinkTop, Math.max(0, labelTop - TARGET_SIZE / 2))
         return (
-          <a key={item.url} href={item.url} data-state={state}>
+          <a key={item.url} href={item.url} data-state={state} style={{ top: linkTop }}>
             <span
               className="tocTick"
               aria-hidden="true"
-              style={{ top: segTop, height: Math.max(6, segEnd - segTop - 5) }}
+              style={{ top: segTop - linkTop, height: Math.max(6, segEnd - segTop - 5) }}
             />
-            <span className="tocLabel" style={{ top: labelTops[i] * band }}>
-              {item.title}
-            </span>
+            <span className="tocLabel">{item.title}</span>
           </a>
         )
       })}
@@ -170,12 +120,12 @@ function Rail({ items }: { items: TOCItemType[] }) {
 }
 
 export function TocRail({ items }: { items: TOCItemType[] }) {
-  if (items.length === 0) return null
+  const desktop = useDesktopToc()
+  if (!desktop || items.length === 0) return null
   return (
     <>
       <div className="tocHit" aria-hidden="true" />
       <div className="tocWrap">
-        <TocHint />
         <Rail items={items} />
       </div>
     </>

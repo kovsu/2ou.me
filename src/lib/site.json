@@ -1,7 +1,7 @@
 {
-  "name": "KonvSuu",
-  "author": "Konv Suu",
+  "name": "Konv Suu",
   "domain": "2ou.me",
   "url": "https://2ou.me",
-  "description": "A quiet engineering record for frontend tooling, open source, and the parts still being learned."
+  "x": "@stillalive401",
+  "description": "Programs must be written for people to read. — Konv Suu maintains the formatters, linters and component libraries that make that true. 連載中。"
 }

@@ -1,18 +1,59 @@
 import type { ReactNode } from 'react'
 
-function Ref({ kind, href, label }: { kind: string; href: string; label: ReactNode }) {
+export function ReferenceList({
+  children,
+  label = '参考资料',
+}: {
+  children: ReactNode
+  label?: string
+}) {
   return (
-    <p className="refline">
-      {kind} ·{' '}
-      <a className="u" href={href} target="_blank" rel="noopener noreferrer">
-        {label} ↗
-      </a>
-    </p>
+    <ol className="references" aria-label={label}>
+      {children}
+    </ol>
   )
 }
 
-export function GitHubCard({ repo }: { repo: string }) {
-  return <Ref kind="Ref" href={`https://github.com/${repo}`} label={repo} />
+export function ReferenceEntry({
+  href,
+  source,
+  title,
+  description,
+}: {
+  href: string
+  source: string
+  title: ReactNode
+  description?: ReactNode
+}) {
+  return (
+    <li className="linkref">
+      <a
+        className="refentry refline u"
+        href={href}
+        target="_blank"
+        rel="external noopener noreferrer"
+      >
+        <span className="refsource">{source}</span>
+        <span className="reftitle">{title}</span>
+        {description ? <span className="refnote">{description}</span> : null}
+        <span className="refexternal">
+          <span aria-hidden="true">↗</span>
+          <span className="sr-only">在新窗口打开</span>
+        </span>
+      </a>
+    </li>
+  )
+}
+
+export function GitHubCard({ repo, description }: { repo: string; description?: ReactNode }) {
+  return (
+    <ReferenceEntry
+      href={`https://github.com/${repo}`}
+      source="GitHub"
+      title={repo}
+      description={description}
+    />
+  )
 }
 
 export function LinkCard({
@@ -29,10 +70,5 @@ export function LinkCard({
     .replace(/^www\./, '')
     .split('/')[0]
 
-  return (
-    <div className="linkref">
-      <Ref kind={domain} href={href} label={title} />
-      {description ? <p className="refnote">{description}</p> : null}
-    </div>
-  )
+  return <ReferenceEntry href={href} source={domain} title={title} description={description} />
 }
