@@ -2,9 +2,8 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    // The suites are pure logic (URL/XML contracts, the 目次 ink state machine)
-    // plus one DOMParser assertion, so a DOM global is all that is needed —
-    // loading the app's Vite plugin chain here would rebuild fonts on every run.
+    // Most suites are pure logic; the OG test exercises Takumi directly. A DOM
+    // global is enough, and loading the app's plugin chain would rebuild fonts.
     environment: 'happy-dom',
     include: ['src/**/*.test.ts', 'plugins/**/*.test.ts'],
   },
