@@ -10,7 +10,7 @@ export const Route = createFileRoute('/writing/$slug_/opengraph-image.png')({
         const doc = posts.find((post) => post.slug === params.slug)
         if (!doc) return new Response('Not found', { status: 404 })
 
-        return new ImageResponse(<PostOG title={doc.title} />, {
+        return new ImageResponse(<PostOG title={doc.title} date={doc.date} />, {
           width: OG_WIDTH,
           height: OG_HEIGHT,
           format: 'png',

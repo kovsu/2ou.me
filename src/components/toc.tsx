@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { TOCItemType } from 'fumadocs-core/toc'
 
@@ -35,6 +36,7 @@ function Rail({ items }: { items: TOCItemType[] }) {
   const [fractions, setFractions] = useState<number[]>([])
   const [band, setBand] = useState(600)
   const [progress, setProgress] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
 
   useEffect(() => {
     const article = document.querySelector('article')
@@ -65,21 +67,26 @@ function Rail({ items }: { items: TOCItemType[] }) {
       const start = first - READ_LINE
       const end = Math.max(start + 1, bottom - window.innerHeight)
       setProgress(Math.min(1, Math.max(0, (window.scrollY - start) / (end - start))))
+      setScrolled(window.scrollY > 240)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(track)
     }
 
-    measure()
-    track()
-    const ro = new ResizeObserver(() => {
+    const onResize = () => {
       measure()
       track()
-    })
+    }
+
+    measure()
+    track()
+    const ro = new ResizeObserver(onResize)
     ro.observe(document.body)
+    window.addEventListener('resize', onResize, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       ro.disconnect()
+      window.removeEventListener('resize', onResize)
       window.removeEventListener('scroll', onScroll)
       if (raf) cancelAnimationFrame(raf)
     }
@@ -96,26 +103,38 @@ function Rail({ items }: { items: TOCItemType[] }) {
   const labelTops = relax(fractions, MIN_GAP / band)
 
   return (
-    <nav className="tocRail" aria-label="On this page" style={{ height: band }}>
-      {items.map((item, i) => {
-        const state = i === readIndex ? 'on' : i < readIndex ? 'past' : 'ahead'
-        const segTop = fractions[i] * band
-        const segEnd = (fractions[i + 1] ?? 1) * band
-        const labelTop = labelTops[i] * band
-        const maxLinkTop = Math.max(0, band - TARGET_SIZE)
-        const linkTop = Math.min(maxLinkTop, Math.max(0, labelTop - TARGET_SIZE / 2))
-        return (
-          <a key={item.url} href={item.url} data-state={state} style={{ top: linkTop }}>
-            <span
-              className="tocTick"
-              aria-hidden="true"
-              style={{ top: segTop - linkTop, height: Math.max(6, segEnd - segTop - 5) }}
-            />
-            <span className="tocLabel">{item.title}</span>
-          </a>
-        )
-      })}
-    </nav>
+    <div className="tocCol">
+      <button
+        type="button"
+        className="tocTop"
+        data-visible={scrolled || undefined}
+        aria-label="Back to top"
+        tabIndex={scrolled ? 0 : -1}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      >
+        <span className="tocLabel">Top</span>
+      </button>
+      <nav className="tocRail" aria-label="On this page" style={{ height: band }}>
+        {items.map((item, i) => {
+          const state = i === readIndex ? 'on' : i < readIndex ? 'past' : 'ahead'
+          const segTop = fractions[i] * band
+          const segEnd = (fractions[i + 1] ?? 1) * band
+          const labelTop = labelTops[i] * band
+          const maxLinkTop = Math.max(0, band - TARGET_SIZE)
+          const linkTop = Math.min(maxLinkTop, Math.max(0, labelTop - TARGET_SIZE / 2))
+          return (
+            <a key={item.url} href={item.url} data-state={state} style={{ top: linkTop }}>
+              <span
+                className="tocTick"
+                aria-hidden="true"
+                style={{ top: segTop - linkTop, height: Math.max(6, segEnd - segTop - 5) }}
+              />
+              <span className="tocLabel">{item.title}</span>
+            </a>
+          )
+        })}
+      </nav>
+    </div>
   )
 }
 
@@ -129,5 +148,24 @@ export function TocRail({ items }: { items: TOCItemType[] }) {
         <Rail items={items} />
       </div>
     </>
+  )
+}
+
+export function TocMobile({ items }: { items: TOCItemType[] }) {
+  if (items.length < 5) return null
+  return (
+    <details className="tocMobile">
+      <summary>
+        <ChevronRight size={14} strokeWidth={1.75} className="tocChevron" aria-hidden="true" />
+        <span>On this page</span>
+      </summary>
+      <nav aria-label="On this page">
+        {items.map((item) => (
+          <a key={item.url} href={item.url} data-depth={item.depth}>
+            {item.title}
+          </a>
+        ))}
+      </nav>
+    </details>
   )
 }

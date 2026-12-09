@@ -6,7 +6,7 @@ import site from '../lib/site.json'
 import { ORIGIN, OG_LOCALE, ogUrl, postUrl, publishedAt } from '../lib/urls'
 import { notFoundMeta } from '../components/not-found'
 import { mdxComponents } from '../components/mdx'
-import { TocRail } from '../components/toc'
+import { TocMobile, TocRail } from '../components/toc'
 
 interface TrackedPromise<T> extends Promise<T> {
   status?: 'fulfilled'
@@ -44,18 +44,16 @@ export const Route = createFileRoute('/writing/$slug')({
       return { meta: notFoundMeta(`/writing/${encodeURIComponent(params.slug)}`) }
     }
     const doc = posts[idx]
-    const epNo = posts.length - idx
     const url = postUrl(doc.slug)
-    const description =
-      doc.description ?? `第 ${epNo} 話『${doc.title}』— ${site.name} の連載より。${doc.date}`
+    const description = doc.description ?? `${doc.title} — ${site.name} (${doc.date})`
     return {
       links: [{ rel: 'canonical', href: url }],
       meta: [
-        { title: `第 ${epNo} 話『${doc.title}』· ${site.name}` },
+        { title: `${doc.title} · ${site.name}` },
         { name: 'description', content: description },
         { property: 'og:type', content: 'article' },
         { property: 'og:site_name', content: site.name },
-        { property: 'og:title', content: `第 ${epNo} 話『${doc.title}』` },
+        { property: 'og:title', content: doc.title },
         { property: 'og:description', content: description },
         { property: 'og:url', content: url },
         { property: 'og:locale', content: OG_LOCALE[doc.lang] },
@@ -64,11 +62,14 @@ export const Route = createFileRoute('/writing/$slug')({
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
         { property: 'og:image:type', content: 'image/png' },
-        { property: 'og:image:alt', content: `第 ${epNo} 話『${doc.title}』— ${site.name}` },
+        { property: 'og:image:alt', content: `${doc.title} — ${site.name}` },
         { property: 'article:published_time', content: publishedAt(doc.date) },
         { property: 'article:author', content: 'https://github.com/kovsu' },
         ...doc.tags.map((tag) => ({ property: 'article:tag', content: tag })),
         { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: doc.title },
+        { name: 'twitter:description', content: description },
+        { name: 'twitter:image', content: ogUrl(url) },
         {
           'script:ld+json': {
             '@context': 'https://schema.org',
@@ -110,49 +111,42 @@ function ArticleBody({ doc, promise }: { doc: Post; promise: Promise<CompiledPos
   const MDX = mod.default
   const minutes = readingMinutes(mod.structuredData.contents.map((node) => node.content).join(' '))
   const idx = posts.findIndex((post) => post.slug === doc.slug)
-  const epNo = posts.length - idx
   const nextPost = idx > 0 ? posts[idx - 1] : null
+  const prevPost = idx < posts.length - 1 ? posts[idx + 1] : null
 
   return (
     <>
       <TocRail items={mod.toc} />
-      <div className="colWide" data-kind={doc.kind} data-scenes={doc.scenes || undefined}>
-        <Link className="aBack" to="/" lang="ja">
-          ← 目次
-        </Link>
-        <p className="epNo" lang="ja">
-          第 {epNo} 話
-        </p>
-        <h1 className="aTitle">{doc.title}</h1>
-        <p className="aMeta">
-          {doc.date} · {doc.kind} · {minutes} min read
-          {doc.tags.length > 0 ? ` · ${doc.tags.join(' · ')}` : ''}
-        </p>
-        {doc.description ? <p className="standfirst">{doc.description}</p> : null}
+      <div className="colWide" data-kind={doc.kind}>
+        <header className="aHeader">
+          <h1 className="aTitle">{doc.title}</h1>
+          {doc.description ? <p className="standfirst">{doc.description}</p> : null}
+          <p className="aMeta">
+            <time dateTime={doc.date}>{doc.date}</time>
+            <span> · {minutes} min read</span>
+          </p>
+        </header>
+        <TocMobile items={mod.toc} />
         <article className="prose">
           <MDX components={mdxComponents} />
         </article>
 
-        <div className="aEnd">
-          <div className="aEndMeta">
-            <Link className="aBack" to="/" lang="ja">
-              ← 目次
-            </Link>
-            <p className="aMeta" lang="ja">
-              第 {epNo} 話・完・{doc.date}
-            </p>
-          </div>
-        </div>
-
-        <p className="nextEp" lang="ja">
-          {nextPost ? (
-            <Link to="/writing/$slug" params={{ slug: nextPost.slug }}>
-              次回、『{nextPost.title}』→
-            </Link>
-          ) : (
-            <span className="soon">次回（連載中…）</span>
-          )}
-        </p>
+        {prevPost || nextPost ? (
+          <nav className="epNav" aria-label="Adjacent posts">
+            {prevPost ? (
+              <Link className="prevEp" to="/writing/$slug" params={{ slug: prevPost.slug }}>
+                {prevPost.title}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {nextPost ? (
+              <Link className="nextEp" to="/writing/$slug" params={{ slug: nextPost.slug }}>
+                {nextPost.title}
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
       </div>
     </>
   )

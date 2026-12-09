@@ -22,7 +22,6 @@ type StaticPage = Exclude<FullPath, Endpoint>
  */
 const STATIC_PAGES: Record<StaticPage, true> = {
   '/': true,
-  '/open-source': true,
 }
 
 const staticPaths = Object.keys(STATIC_PAGES).sort() as StaticPage[]

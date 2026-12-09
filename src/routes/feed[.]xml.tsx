@@ -26,12 +26,11 @@ export const Route = createFileRoute('/feed.xml')({
     handlers: {
       GET: () => {
         const items = posts
-          .map((post, i) => {
+          .map((post) => {
             const url = postUrl(post.slug)
-            const episode = posts.length - i
             return [
               '    <item>',
-              `      <title>${xmlEscape(`第 ${episode} 話『${post.title}』`)}</title>`,
+              `      <title>${xmlEscape(post.title)}</title>`,
               `      <link>${xmlUrl(url)}</link>`,
               `      <guid isPermaLink="true">${xmlUrl(url)}</guid>`,
               `      <pubDate>${rssDate(post.date)}</pubDate>`,
@@ -45,13 +44,17 @@ export const Route = createFileRoute('/feed.xml')({
           })
           .join('\n')
 
+        const lastBuild = posts[0]
+          ? `\n    <lastBuildDate>${rssDate(posts[0].date)}</lastBuildDate>`
+          : ''
+
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
   <channel>
     <title>${xmlEscape(site.name)}</title>
     <link>${xmlUrl(homeUrl)}</link>
     <description>${xmlEscape(site.description)}</description>
-    <language>${xmlEscape(dominantLanguage())}</language>
+    <language>${xmlEscape(dominantLanguage())}</language>${lastBuild}
     <atom:link href="${xmlUrl(`${ORIGIN}/feed.xml`)}" rel="self" type="application/rss+xml"/>
 ${items}
   </channel>

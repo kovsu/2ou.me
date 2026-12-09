@@ -19,7 +19,7 @@ describe('post Open Graph title fit', () => {
 
     const rgba = new Uint8Array(pixels.buffer, pixels.byteOffset, pixels.byteLength)
     const background = rgba.slice(0, 4)
-    expect([...background]).toEqual([254, 252, 249, 255])
+    expect([...background]).toEqual([10, 10, 10, 255])
 
     let titlePixels = 0
     let anchorPixels = 0

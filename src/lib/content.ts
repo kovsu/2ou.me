@@ -13,14 +13,6 @@ interface WritingFrontmatter {
   scenes: boolean
 }
 
-interface ProjectFrontmatter {
-  title: string
-  description?: string
-  link: string
-  github?: string
-  type: 'member' | 'outside-collaborator'
-}
-
 interface WorkFrontmatter {
   title: string
   description?: string
@@ -43,11 +35,6 @@ export function readingMinutes(text: string) {
   return Math.max(1, Math.round(latin / 225 + cjk / 400))
 }
 
-const projectMeta = import.meta.glob<ProjectFrontmatter | undefined>(
-  '../../content/projects/**/*.{md,mdx}',
-  { query: { collection: 'projects' }, eager: true, import: 'frontmatter' },
-)
-
 const workMeta = import.meta.glob<WorkFrontmatter | undefined>(
   '../../content/works/**/*.{md,mdx}',
   {
@@ -58,7 +45,7 @@ const workMeta = import.meta.glob<WorkFrontmatter | undefined>(
 )
 
 function slugOf(path: string) {
-  return path.replace(/^.*\/content\/(?:writing|projects|works)\//, '').replace(/\.(mdx|md)$/, '')
+  return path.replace(/^.*\/content\/(?:writing|works)\//, '').replace(/\.(mdx|md)$/, '')
 }
 
 export interface Post extends WritingFrontmatter {
@@ -79,14 +66,6 @@ export const posts: Post[] = writingMeta
   }))
   .filter((post) => !import.meta.env.PROD || !post.draft)
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-
-interface Project extends ProjectFrontmatter {
-  slug: string
-}
-
-export const projects: Project[] = Object.entries(projectMeta).flatMap(([path, frontmatter]) =>
-  frontmatter ? [{ ...frontmatter, slug: slugOf(path) }] : [],
-)
 
 export type Work = WorkFrontmatter & { slug: string }
 

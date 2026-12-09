@@ -1,26 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import {
-  ORIGIN,
-  homeUrl,
-  ogUrl,
-  openSourceUrl,
-  postUrl,
-  publishedAt,
-  rssDate,
-  xmlEscape,
-  xmlUrl,
-} from './urls'
+import { ORIGIN, homeUrl, ogUrl, postUrl, publishedAt, rssDate, xmlEscape, xmlUrl } from './urls'
 
 describe('url shapes', () => {
   it('gives the home page exactly one trailing slash and inner pages none', () => {
     expect(homeUrl).toBe(`${ORIGIN}/`)
-    expect(openSourceUrl).toBe(`${ORIGIN}/open-source`)
     expect(postUrl('a-slug')).toBe(`${ORIGIN}/writing/a-slug`)
   })
 
   it('never doubles the slash when building an OG endpoint', () => {
     expect(ogUrl(homeUrl)).toBe(`${ORIGIN}/opengraph-image.png`)
-    expect(ogUrl(openSourceUrl)).toBe(`${ORIGIN}/open-source/opengraph-image.png`)
     expect(ogUrl(postUrl('a-slug'))).toBe(`${ORIGIN}/writing/a-slug/opengraph-image.png`)
   })
 

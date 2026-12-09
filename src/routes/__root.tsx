@@ -1,18 +1,20 @@
 /// <reference types="vite/client" />
 import type { ReactNode } from 'react'
-import { Outlet, createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
-import '@fontsource/maple-mono/400.css'
-import '@fontsource/maple-mono/500.css'
-import structuralWoff2 from '../fonts/structural-400.woff2?url'
+import {
+  Outlet,
+  Link,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useRouterState,
+} from '@tanstack/react-router'
+import '@fontsource-variable/geist'
+import '@fontsource-variable/geist-mono'
 import appCss from '../styles.css?url'
 import site from '../lib/site.json'
 import { ORIGIN, homeUrl, ogUrl } from '../lib/urls'
 import { THEME_COLOR_META_ID, THEME_META_COLOR, themeBootstrap } from '../lib/theme'
 import { ThemeToggle } from '../components/theme-toggle'
-import { EntryLoader } from '../components/entry-loader'
-
-const entryBootstrap =
-  "document.documentElement.dataset.entry='pending';window.__entryFallback=window.setTimeout(()=>document.documentElement.removeAttribute('data-entry'),10000)"
 
 export const Route = createRootRoute({
   head: () => ({
@@ -33,20 +35,13 @@ export const Route = createRootRoute({
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { property: 'og:image:type', content: 'image/png' },
-      { property: 'og:image:alt', content: `${site.name} — 序章『自己紹介』` },
+      { property: 'og:image:alt', content: `${site.name} — AI engineer` },
       { property: 'og:locale', content: 'en_US' },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:site', content: site.x },
       { name: 'twitter:creator', content: site.x },
     ],
     links: [
-      {
-        rel: 'preload',
-        href: structuralWoff2,
-        as: 'font',
-        type: 'font/woff2',
-        crossOrigin: 'anonymous',
-      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
       { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
@@ -62,6 +57,33 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+function TopBar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const isHome = pathname === '/'
+
+  return (
+    <div className="topBar">
+      <div className="topBarInner">
+        {isHome ? (
+          <span />
+        ) : (
+          <Link className="topHome" to="/" aria-label="Home" title="Home">
+            <img
+              className="topAvatar"
+              src="/stickers/avatar.png?v=4"
+              alt=""
+              width={28}
+              height={28}
+              draggable={false}
+            />
+          </Link>
+        )}
+        <ThemeToggle />
+      </div>
+    </div>
+  )
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
@@ -71,15 +93,11 @@ function RootDocument({ children }: { children: ReactNode }) {
         {/* Must run before the stylesheet paints so a dark first load never flashes paper-white. */}
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static string built from our own constants */}
         <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
-        {/* The data gate paints the SSR loader before CSS while its timeout prevents a failed client bundle from covering the page forever. */}
-        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static entry bootstrap with no user input */}
-        <script dangerouslySetInnerHTML={{ __html: entryBootstrap }} />
         <HeadContent />
       </head>
       <body>
+        <TopBar />
         {children}
-        <EntryLoader />
-        <ThemeToggle />
         <Scripts />
       </body>
     </html>

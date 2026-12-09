@@ -10,7 +10,6 @@ export const ORIGIN = site.url.replace(/\/+$/, '')
  * here so the four can never disagree.
  */
 export const homeUrl = `${ORIGIN}/`
-export const openSourceUrl = `${ORIGIN}/open-source`
 
 export const postUrl = (slug: string) => `${ORIGIN}/writing/${encodeURIComponent(slug)}`
 

@@ -1,9 +1,10 @@
+import geistUrl from '../fonts/og/geist.ttf?inline'
 import structural700Url from '../fonts/og/structural-700.ttf?inline'
 import avatarSticker from '../../public/stickers/avatar.png?inline'
 import site from './site.json'
 
-const PAPER = '#fefcf9'
-const INK = '#1c1a17'
+const BG = '#0a0a0a'
+const INK = '#ededed'
 
 export const OG_WIDTH = 1200
 export const OG_HEIGHT = 630
@@ -23,6 +24,12 @@ const decode = (dataUrl: string) => Buffer.from(dataUrl.split(',')[1], 'base64')
 
 export const ogFonts = [
   {
+    name: 'Geist',
+    data: decode(geistUrl),
+    weight: 600 as const,
+    style: 'normal' as const,
+  },
+  {
     name: 'Chill Round Gothic',
     data: decode(structural700Url),
     weight: 700 as const,
@@ -36,39 +43,54 @@ const visualWidth = (text: string) => [...text].reduce((n, ch) => n + (CJK.test(
 
 const postTitleSize = (text: string) => {
   const width = visualWidth(text)
-  if (width <= 40) return 100
-  if (width <= 72) return 80
-  return 64
+  if (width <= 40) return 88
+  if (width <= 72) return 72
+  return 58
 }
 
 function Card({ text, size }: { text: string; size: number }) {
   return (
     <div
       style={{
+        position: 'relative',
         width: OG_WIDTH,
         height: OG_HEIGHT,
-        background: PAPER,
+        backgroundColor: BG,
         color: INK,
-        padding: '64px 92px 96px',
+        padding: '72px 88px 96px',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        fontFamily: 'Chill Round Gothic',
+        overflow: 'hidden',
+        fontFamily: 'Geist, Chill Round Gothic',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-        <img src={avatarSticker} height={132} alt="" />
+      <div
+        style={{
+          position: 'absolute',
+          top: -110,
+          right: -40,
+          width: 320,
+          height: 320,
+          borderRadius: 999,
+          background: 'rgba(230, 236, 255, 0.16)',
+          filter: 'blur(88px)',
+        }}
+      />
+      <div style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end' }}>
+        <img src={avatarSticker} width={88} height={88} alt="" style={{ borderRadius: 999 }} />
       </div>
 
       <div
         style={{
+          position: 'relative',
           display: 'block',
-          maxWidth: 1000,
+          maxWidth: 1020,
           fontSize: size,
-          fontWeight: 700,
-          lineHeight: 1.16,
-          letterSpacing: '-0.02em',
-          lineClamp: size >= 100 ? 2 : size >= 80 ? 3 : 4,
+          fontWeight: 600,
+          lineHeight: 1.12,
+          letterSpacing: '-0.03em',
+          lineClamp: size >= 88 ? 2 : size >= 72 ? 3 : 4,
           overflow: 'hidden',
           overflowWrap: 'break-word',
           textOverflow: 'ellipsis',
@@ -80,11 +102,9 @@ function Card({ text, size }: { text: string; size: number }) {
   )
 }
 
-export const HomeOG = () => <Card text={site.name} size={128} />
+export const HomeOG = () => <Card text={site.name} size={112} />
 
-export const OpenSourceOG = () => <Card text="武者修行" size={112} />
-
-export const PostOG = ({ title }: { title: string }) => {
+export const PostOG = ({ title }: { title: string; date?: string }) => {
   const headline = title.trim()
   return <Card text={headline} size={postTitleSize(headline)} />
 }

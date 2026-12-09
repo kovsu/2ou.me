@@ -1,3 +1,4 @@
+import { Check, Copy } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Children, useEffect, useId, useRef, useState } from 'react'
 import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode, RefObject } from 'react'
@@ -43,6 +44,11 @@ function CopyButton({ target }: { target: RefObject<HTMLPreElement | null> }) {
   return (
     <>
       <button className="ccopy" type="button" onClick={copy} aria-label={label} data-state={status}>
+        {status === 'copied' ? (
+          <Check size={13} strokeWidth={1.75} aria-hidden="true" />
+        ) : (
+          <Copy size={13} strokeWidth={1.75} aria-hidden="true" />
+        )}
         <span className="ccopy-label" aria-hidden="true">
           {visibleLabel}
         </span>

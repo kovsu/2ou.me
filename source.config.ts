@@ -23,6 +23,7 @@ export const writing = defineCollections({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
+    cover: z.string().optional(),
     date: isoDate,
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
@@ -32,19 +33,7 @@ export const writing = defineCollections({
   }),
 })
 
-export const projects = defineCollections({
-  type: 'doc',
-  dir: 'content/projects',
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    link: z.string(),
-    github: z.string().optional(),
-    type: z.enum(['member', 'outside-collaborator']).default('member'),
-  }),
-})
-
-/** 自分の作品 — a separate publication concept from open-source participation. */
+/** Personal works — shown on the home page when entries exist. */
 export const works = defineCollections({
   type: 'doc',
   dir: 'content/works',

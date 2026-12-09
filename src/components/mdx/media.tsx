@@ -1,5 +1,6 @@
+import { X } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Children, Fragment, isValidElement, useId, useRef, useState } from 'react'
+import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState } from 'react'
 import type {
   ComponentPropsWithoutRef,
   CSSProperties,
@@ -43,19 +44,63 @@ export function Figure({
 }) {
   warnMissingAlt('Figure', src, alt)
   const { style: imageStyle, loading, decoding, ...restImageProps } = imageProps ?? {}
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [open])
 
   return (
     <figure className="fig" data-shot={size}>
-      <img
-        {...intrinsic(src)}
-        {...restImageProps}
-        src={src}
-        alt={alt ?? ''}
-        style={focus ? { ...imageStyle, objectPosition: focus } : imageStyle}
-        loading={priority ? 'eager' : (loading ?? 'lazy')}
-        decoding={priority ? 'sync' : (decoding ?? 'async')}
-      />
+      <button
+        type="button"
+        className="figTrigger"
+        onClick={() => setOpen(true)}
+        aria-label={alt ? `Enlarge image: ${alt}` : 'Enlarge image'}
+      >
+        <img
+          {...intrinsic(src)}
+          {...restImageProps}
+          src={src}
+          alt={alt ?? ''}
+          style={focus ? { ...imageStyle, objectPosition: focus } : imageStyle}
+          loading={priority ? 'eager' : (loading ?? 'lazy')}
+          decoding={priority ? 'sync' : (decoding ?? 'async')}
+        />
+      </button>
       {caption ? <figcaption className="cap">{caption}</figcaption> : null}
+      {open ? (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={alt || caption || 'Image preview'}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setOpen(false)
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setOpen(false)
+          }}
+        >
+          <button
+            type="button"
+            className="lightboxClose"
+            aria-label="Close image preview"
+            onClick={() => setOpen(false)}
+          >
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+          <div className="lightboxBody">
+            <img src={src} alt={alt ?? ''} />
+            {caption ? <p className="lightboxCap">{caption}</p> : null}
+          </div>
+        </div>
+      ) : null}
     </figure>
   )
 }

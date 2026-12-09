@@ -9,8 +9,8 @@ export const THEME_COLOR_META_ID = 'theme-color-meta'
  * with styles.css.
  */
 export const THEME_META_COLOR: Record<Theme, string> = {
-  light: '#fefcf9',
-  dark: '#252420',
+  light: '#ffffff',
+  dark: '#0a0a0a',
 }
 
 export function resolvedTheme(): Theme {

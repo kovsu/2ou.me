@@ -1,8 +1,10 @@
+import { Link } from '@tanstack/react-router'
+import { ArrowLeft } from 'lucide-react'
 import site from '../lib/site.json'
 import { ORIGIN, ogUrl, homeUrl } from '../lib/urls'
 
-export const NOT_FOUND_TITLE = `未掲載 · ${site.name}`
-export const NOT_FOUND_DESCRIPTION = 'This page has not been drawn. The blank panel is accurate.'
+export const NOT_FOUND_TITLE = `Not Found · ${site.name}`
+export const NOT_FOUND_DESCRIPTION = 'This page could not be found.'
 
 /**
  * Head entries for any route that resolves to "no such page". Every inherited
@@ -29,10 +31,11 @@ export function NotFound() {
     <main className="page">
       <div className="col notFound">
         <p className="aMeta">404</p>
-        <p>This page isn't drawn yet. The blank panel is accurate.</p>
-        <a className="aBack" href="/">
-          ← Home
-        </a>
+        <p>This page could not be found.</p>
+        <Link className="aBack" to="/">
+          <ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>Home</span>
+        </Link>
       </div>
     </main>
   )
