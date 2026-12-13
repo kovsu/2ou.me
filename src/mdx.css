@@ -695,73 +695,76 @@
 
 .codeblock {
   position: relative;
-  margin-top: 30px;
-  border-radius: 10px;
+  margin-top: 32px;
+  border-radius: 0;
   overflow: hidden;
   background: var(--code-bg);
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--code-ink) 10%, transparent);
 }
 .chead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding-left: 14px;
-  border-bottom: 1px solid color-mix(in oklch, var(--code-ink) 12%, transparent);
+  padding: 14px 10px 0 18px;
 }
 .prose .codeblock .cname {
   margin: 0;
   padding: 0;
   font-family: var(--mono);
   font-size: 11px;
-  letter-spacing: 0.08em;
-  color: color-mix(in oklch, var(--code-ink) 56%, transparent);
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklch, var(--code-ink) 40%, transparent);
 }
 .codeblock pre {
   margin: 0;
-  padding: 16px;
+  padding: 14px 0 18px;
   overflow-x: auto;
+  background: transparent !important;
   font-family: var(--mono);
   font-size: 13px;
-  line-height: 1.75;
+  line-height: 1.72;
+  letter-spacing: 0;
   color: var(--code-ink);
   tab-size: 2;
 }
 .prose .codeblock code {
+  display: block;
+  min-width: max-content;
   font-size: inherit;
+  letter-spacing: 0;
   color: inherit;
   background: none;
-  padding: 0;
+  padding: 0 18px;
   border-radius: 0;
+  word-break: normal;
 }
 .ccopy {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 0 8px;
   border: 0;
   border-radius: 0;
   background: transparent;
   font-family: var(--mono);
   font-size: 11px;
-  color: color-mix(in oklch, var(--code-ink) 58%, transparent);
+  line-height: 1;
+  letter-spacing: 0;
+  color: color-mix(in oklch, var(--code-ink) 42%, transparent);
   cursor: pointer;
   touch-action: manipulation;
-  transition-property: color, background-color;
-  transition-duration: 120ms;
-  transition-timing-function: linear;
+  transition: color 120ms linear;
 }
 @media (hover: hover) {
   .ccopy:hover {
     color: var(--code-ink);
-    background: color-mix(in oklch, var(--code-ink) 8%, transparent);
   }
 }
 .ccopy:focus-visible {
   outline: 2px solid var(--code-ink);
-  outline-offset: -5px;
+  outline-offset: -2px;
   color: var(--code-ink);
 }
 .ccopy[data-state='copied'] {
@@ -1023,7 +1026,7 @@
   max-width: 100%;
   height: auto;
   margin-inline: auto;
-  border-radius: 8px;
+  border-radius: 0;
   outline: 0;
 }
 .fig video,
@@ -1043,7 +1046,7 @@
   object-fit: cover;
 }
 .cap {
-  margin-top: 10px;
+  margin-top: 12px;
   margin-left: 0;
   font-family: var(--structural);
   font-weight: 400;
@@ -1053,8 +1056,19 @@
   text-align: left;
   text-wrap: pretty;
 }
+.prose .fig {
+  counter-increment: fig;
+}
+.prose .fig .cap::before {
+  content: counter(fig, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  margin-right: 10px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
 .fig {
-  margin-block: 32px;
+  margin-block: 44px;
 }
 .fig[data-shot='wide'],
 .fig[data-shot='full'] {
@@ -1687,4 +1701,145 @@
     max-width: none;
     margin-top: 30px;
   }
+}
+
+/* ── Interactive article demos (single calm canvas, zero divider lines) ──── */
+.pdFigure {
+  margin: 36px 0;
+  letter-spacing: 0;
+}
+.pdStage {
+  background: var(--code-bg);
+  padding: 16px 0 18px;
+}
+.pdBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 0 18px 14px;
+}
+.pdTabs,
+.pdToggles {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.pdTabs button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: color-mix(in oklch, var(--code-ink) 38%, transparent);
+  cursor: pointer;
+  transition: color 140ms var(--ease-out);
+}
+.pdTabs button[data-on] {
+  color: var(--code-ink);
+}
+@media (hover: hover) {
+  .pdTabs button:hover:not([data-on]) {
+    color: color-mix(in oklch, var(--code-ink) 70%, transparent);
+  }
+}
+.pdAction {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: color-mix(in oklch, var(--code-ink) 68%, transparent);
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in oklch, var(--code-ink) 24%, transparent);
+  cursor: pointer;
+  transition:
+    color 140ms var(--ease-out),
+    text-decoration-color 140ms var(--ease-out);
+}
+@media (hover: hover) {
+  .pdAction:hover {
+    color: var(--code-ink);
+    text-decoration-color: color-mix(in oklch, var(--code-ink) 65%, transparent);
+  }
+}
+.pdCode {
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
+  letter-spacing: 0;
+  color: var(--code-ink);
+  tab-size: 2;
+}
+.prose .pdCode code {
+  display: block;
+  min-width: max-content;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+  letter-spacing: 0;
+  color: inherit;
+  word-break: normal;
+}
+.pdLine {
+  display: block;
+  padding: 0 18px;
+}
+.pdLine[data-mark='warn'] {
+  background: color-mix(in oklch, #fbbf24 10%, transparent);
+}
+.pdLine[data-mark='err'] {
+  background: color-mix(in oklch, #f87171 12%, transparent);
+}
+.pdLine[data-mark='ok'] {
+  background: color-mix(in oklch, #34d399 10%, transparent);
+}
+/* Syntax tokens aligned with Shiki vesper theme */
+.tok-punct {
+  color: #a0a0a0;
+}
+.tok-tag,
+.tok-kw {
+  color: #ffc799;
+}
+.tok-str {
+  color: #99ffe4;
+}
+.tok-comment {
+  color: #7e7e7e;
+}
+.tok-err {
+  color: #ff8080;
+}
+.tok-ok {
+  color: #6ee7b7;
+}
+.pdCap {
+  margin-top: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--faint);
+}
+.pdCap[data-tone='err'] {
+  color: #f87171;
+}
+.pdCap[data-tone='ok'] {
+  color: var(--sub);
+}
+html[data-theme='light'] .pdCap[data-tone='err'] {
+  color: #dc2626;
 }

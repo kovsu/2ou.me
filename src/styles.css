@@ -256,8 +256,30 @@ html[data-theme='dark'] .homeAvatar {
   line-height: 1.4;
   color: var(--sub);
 }
+.homeLead {
+  margin-top: 32px;
+  font-size: clamp(24px, 2.2vw + 14px, 30px);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+}
+.handMark {
+  position: relative;
+  display: inline-block;
+}
+.handStroke {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -4px;
+  width: calc(100% + 4px);
+  height: 9px;
+  color: var(--sub);
+  pointer-events: none;
+}
 .homeBio {
-  margin-top: 24px;
+  margin-top: 14px;
   max-width: 50ch;
   font-size: 15px;
   line-height: 1.75;
@@ -300,6 +322,10 @@ html[data-theme='dark'] .homeAvatar {
   color: var(--faint);
   margin-bottom: 14px;
 }
+.homeEmpty {
+  font-size: 14px;
+  color: var(--faint);
+}
 .yearList {
   display: flex;
   flex-direction: column;
@@ -333,6 +359,7 @@ html[data-theme='dark'] .homeAvatar {
   gap: 4px;
 }
 .surfaceRow {
+  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -343,6 +370,35 @@ html[data-theme='dark'] .homeAvatar {
   transition:
     opacity 180ms var(--ease-out),
     color 150ms var(--ease-out);
+}
+.rowPlate {
+  display: none;
+}
+@media (min-width: 1080px) and (hover: hover) {
+  .rowPlate {
+    display: block;
+    position: absolute;
+    left: calc(100% + 48px);
+    top: 50%;
+    width: 168px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(calc(-50% + 4px));
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+  }
+  .rowPlate img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .surfaceRow:hover .rowPlate {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
 }
 .rowMain {
   min-width: 0;
@@ -446,6 +502,7 @@ html[data-theme='dark'] .homeAvatar {
   margin-top: 44px;
   font-size: 16px;
   line-height: 1.95;
+  counter-reset: fig;
 }
 [lang='zh-Hans'] .prose {
   font-family: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Geist Variable', sans-serif;
@@ -841,7 +898,7 @@ html[data-theme='dark'] .prose li {
   width: auto;
   height: auto;
   margin-inline: auto;
-  border-radius: 10px;
+  border-radius: 0;
 }
 .lightboxCap {
   margin-top: 14px;

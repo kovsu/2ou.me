@@ -14,6 +14,7 @@ import {
 import { CodeTabs, FileTree, Pre } from './code'
 import { BarChart, Stat, Stats } from './data'
 import { Compare, Figure, GalleryImage, ImageGallery, Sequence, Video, intrinsic } from './media'
+import { PrettierPassDemo, SemicolonMatrixDemo, StyleBoundaryDemo } from './prettier-demos'
 import { GitHubCard, LinkCard, ReferenceEntry, ReferenceList } from './refs'
 
 function Anchor({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
@@ -76,14 +77,17 @@ export const mdxComponents: Record<string, ComponentType<any>> = {
   GitHubCard,
   ImageGallery,
   LinkCard,
+  PrettierPassDemo,
   ReferenceEntry,
   ReferenceList,
   Quote,
+  SemicolonMatrixDemo,
   Sequence,
   Stat,
   Stats,
   Step,
   Steps,
+  StyleBoundaryDemo,
   Timeline,
   TimelineItem,
   Video,

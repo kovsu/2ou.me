@@ -5,6 +5,7 @@ import writingMeta from 'virtual:writing-meta'
 interface WritingFrontmatter {
   title: string
   description?: string
+  cover?: string
   date: string
   tags: string[]
   draft: boolean
@@ -56,6 +57,7 @@ export const posts: Post[] = writingMeta
   .map((entry) => ({
     title: entry.title,
     description: entry.description,
+    cover: entry.cover,
     date: entry.date,
     tags: entry.tags ?? [],
     draft: entry.draft ?? false,

@@ -3,6 +3,7 @@ declare module 'virtual:writing-meta' {
     slug: string
     title: string
     description?: string
+    cover?: string
     date: string
     tags?: string[]
     draft?: boolean

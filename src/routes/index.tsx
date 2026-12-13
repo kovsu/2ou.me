@@ -107,6 +107,23 @@ function groupPostsByYear(list: typeof posts) {
   return groups
 }
 
+function HandStroke() {
+  return (
+    <svg
+      className="handStroke"
+      viewBox="0 0 92 10"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M2 7.2 C 26 3.6, 62 2.8, 90 5.4" />
+    </svg>
+  )
+}
+
 function Home() {
   const yearGroups = groupPostsByYear(posts)
 
@@ -130,9 +147,15 @@ function Home() {
             </div>
           </div>
 
+          <p className="homeLead">
+            Simple software, built with{' '}
+            <span className="handMark">
+              taste.
+              <HandStroke />
+            </span>
+          </p>
           <p className="homeBio">
-            Programs must be written for people to read. Currently working on AI systems, agents,
-            and tools I enjoy using every day.
+            Working on AI systems, agents, and tools I enjoy using every day.
           </p>
 
           <nav className="homeLinks" aria-label="Links">
@@ -172,33 +195,42 @@ function Home() {
         <div className="homeSections">
           <section className="homeSection">
             <h2 className="sectionTitle">Writing</h2>
-            <div className="yearList">
-              {yearGroups.map((group) => (
-                <div className="yearGroup" key={group.year}>
-                  <div className="yearLabel">{group.year}</div>
-                  <div className="rowStack">
-                    {group.items.map((post) => (
-                      <Link
-                        key={post.slug}
-                        className="surfaceRow"
-                        to="/writing/$slug"
-                        params={{ slug: post.slug }}
-                      >
-                        <span className="rowMain">
-                          <span className="rowTitle">{post.title}</span>
-                          {post.description ? (
-                            <span className="rowDesc">{post.description}</span>
+            {yearGroups.length > 0 ? (
+              <div className="yearList">
+                {yearGroups.map((group) => (
+                  <div className="yearGroup" key={group.year}>
+                    <div className="yearLabel">{group.year}</div>
+                    <div className="rowStack">
+                      {group.items.map((post) => (
+                        <Link
+                          key={post.slug}
+                          className="surfaceRow"
+                          to="/writing/$slug"
+                          params={{ slug: post.slug }}
+                        >
+                          <span className="rowMain">
+                            <span className="rowTitle">{post.title}</span>
+                            {post.description ? (
+                              <span className="rowDesc">{post.description}</span>
+                            ) : null}
+                          </span>
+                          <span className="rowMeta">
+                            <time dateTime={post.date}>{post.date.slice(5)}</time>
+                          </span>
+                          {post.cover ? (
+                            <span className="rowPlate" aria-hidden="true">
+                              <img src={post.cover} alt="" loading="lazy" decoding="async" />
+                            </span>
                           ) : null}
-                        </span>
-                        <span className="rowMeta">
-                          <time dateTime={post.date}>{post.date.slice(5)}</time>
-                        </span>
-                      </Link>
-                    ))}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <p className="homeEmpty">First post coming soon.</p>
+            )}
           </section>
 
           {works.length > 0 ? (
